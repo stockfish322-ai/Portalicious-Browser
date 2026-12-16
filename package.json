@@ -78,6 +78,14 @@
           "Categories": "Network;WebBrowser;"
         }
       }
+    },
+    "mac": {
+      "icon": "app/public/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        "zip"
+      ],
+      "artifactName": "Portalicious-${version}-mac-${arch}.${ext}"
     }
   },
   "dependencies": {
