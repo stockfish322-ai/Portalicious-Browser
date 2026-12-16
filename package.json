@@ -80,7 +80,7 @@
       }
     },
     "mac": {
-      "icon": "app/public/icon.png",
+      "icon": "app/public/icon-mac.png",
       "category": "public.app-category.productivity",
       "target": [
         "zip"
