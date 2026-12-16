@@ -1,0 +1,35 @@
+/* Minimal stylesheet for Clippy.js agents inside the browser chrome. */
+.clippy {
+  position: fixed;
+  z-index: 9400;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.clippy-balloon {
+  position: absolute;
+  z-index: 9500;
+  max-width: 280px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #c9b98a;
+  background: linear-gradient(180deg, #fffdf0 0%, #fdf3cf 100%);
+  color: #2b3a46;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: 0 8px 22px rgba(0, 25, 45, 0.35);
+}
+
+.clippy-tip {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-top-color: #fdf3cf;
+}
+
+.clippy-content {
+  min-height: 14px;
+}

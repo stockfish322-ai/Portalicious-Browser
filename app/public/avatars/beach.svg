@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#54c2ef"/>
+      <stop offset="1" stop-color="#aef0f7"/>
+    </linearGradient>
+    <linearGradient id="bSea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#18b3d4"/>
+      <stop offset="1" stop-color="#0a7fae"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="18" fill="url(#bSky)"/>
+  <rect y="110" width="200" height="90" fill="url(#bSea)"/>
+  <path d="M0 110 Q 50 104 100 110 T 200 110" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="5"/>
+  <circle cx="150" cy="44" r="24" fill="#fffbe8"/>
+  <path d="M0 176 Q 60 160 120 176 T 200 172 L 200 200 L 0 200 Z" fill="#ffe9b8"/>
+  <g fill="#0b6b52">
+    <path d="M46 176 Q 42 130 46 108 Q 50 130 46 176 Z"/>
+    <ellipse cx="46" cy="104" rx="26" ry="12" fill="#149a64"/>
+    <ellipse cx="32" cy="112" rx="18" ry="9" fill="#149a64" transform="rotate(-24 32 112)"/>
+    <ellipse cx="60" cy="112" rx="18" ry="9" fill="#149a64" transform="rotate(24 60 112)"/>
+  </g>
+</svg>

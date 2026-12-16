@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dewBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f7a4d"/>
+      <stop offset="0.5" stop-color="#1aa06a"/>
+      <stop offset="1" stop-color="#8fe36a"/>
+    </linearGradient>
+    <radialGradient id="dewDrop" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#d8fff0" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#d8fff0" stop-opacity="0.05"/>
+    </radialGradient>
+    <path id="leaf" d="M0 0 C 120 -30, 260 -30, 380 10 C 260 70, 120 70, 0 30 Z"/>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#dewBg)"/>
+  <g opacity="0.85">
+    <use href="#leaf" x="120" y="140" fill="#2fae5f" transform="rotate(-12 120 140)"/>
+    <use href="#leaf" x="520" y="360" fill="#37c06b" transform="rotate(8 520 360)"/>
+    <use href="#leaf" x="1050" y="200" fill="#2fae5f" transform="rotate(-6 1050 200)"/>
+    <use href="#leaf" x="1450" y="480" fill="#37c06b" transform="rotate(14 1450 480)"/>
+    <use href="#leaf" x="700" y="760" fill="#289a52" transform="rotate(-10 700 760)"/>
+    <use href="#leaf" x="1300" y="880" fill="#2fae5f" transform="rotate(6 1300 880)"/>
+  </g>
+  <g>
+    <circle cx="480" cy="300" r="46" fill="url(#dewDrop)"/>
+    <circle cx="980" cy="520" r="30" fill="url(#dewDrop)"/>
+    <circle cx="1420" cy="330" r="38" fill="url(#dewDrop)"/>
+    <circle cx="700" cy="820" r="26" fill="url(#dewDrop)"/>
+    <circle cx="1650" cy="760" r="22" fill="url(#dewDrop)"/>
+    <circle cx="300" cy="640" r="18" fill="url(#dewDrop)"/>
+  </g>
+</svg>

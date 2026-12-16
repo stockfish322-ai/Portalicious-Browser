@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portalicious</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #fff;
+      color: #202020;
+      font-family: "Segoe UI", "Noto Sans", "Ubuntu", "Cantarell", Arial, Helvetica, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    a {
+      color: #354a9b;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .new-tab {
+      position: relative;
+      z-index: 2;
+      width: min(1290px, calc(100% - 56px));
+      margin: 44px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 28px;
+    }
+
+    /* Most visited */
+
+    .most-visited h1 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      line-height: 24px;
+    }
+
+    .grid-shell {
+      position: relative;
+    }
+
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .thumbnail {
+      aspect-ratio: 1.43;
+      border: 1px solid #c9c9c9;
+      background: linear-gradient(180deg, #f7f7f7 0%, #efefef 100%);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .thumbnail.site-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 14px;
+      cursor: pointer;
+      color: inherit;
+      text-align: center;
+      overflow: hidden;
+      transition: border-color 120ms, box-shadow 120ms;
+    }
+
+    .thumbnail.site-tile:hover,
+    .thumbnail.site-tile:focus-visible {
+      border-color: #6f9ad6;
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 4px 12px rgba(53, 105, 168, 0.22);
+      outline: none;
+    }
+
+    .site-ico {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 46px;
+      height: 46px;
+      border: 1px solid #a8c6e4;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #e8f3ff 0%, #b9d8f5 100%);
+      box-shadow: inset 0 1px 0 #fff;
+      color: #2a5f97;
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .site-name {
+      max-width: 100%;
+      overflow: hidden;
+      color: #2d3a4a;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .site-host {
+      max-width: 100%;
+      overflow: hidden;
+      color: #7b8796;
+      font-size: 12px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .welcome {
+      position: absolute;
+      z-index: 2;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      padding: 27px 30px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .welcome p {
+      margin: 0;
+    }
+
+    .welcome a {
+      white-space: nowrap;
+    }
+
+    .dismiss-tip {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: #777;
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 120ms;
+    }
+
+    .welcome:hover .dismiss-tip,
+    .dismiss-tip:focus-visible {
+      opacity: 1;
+    }
+
+    .history-link {
+      margin-top: 26px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #7778a7;
+      font-size: 15px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .full-history {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .full-history strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #222;
+      font-size: 17px;
+    }
+
+    .full-history p {
+      margin: 0;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .history-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 7px 0;
+      border-bottom: 1px solid #e6e6e6;
+      text-align: left;
+    }
+
+    .history-row:last-child {
+      border-bottom: 0;
+    }
+
+    .history-item,
+    .open-full {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #354a9b;
+      font-size: 14px;
+      text-align: left;
+      text-decoration: underline;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .open-full {
+      margin-top: 12px;
+    }
+
+    .history-url {
+      color: #8a8a8a;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Portalicious branding */
+
+    .brand {
+      min-height: 142px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 142px;
+      height: 100px;
+      object-fit: contain;
+    }
+
+    .portal-name {
+      color: #3569a8;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.8px;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Sidebar panels */
+
+    .panel {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: linear-gradient(105deg, #eaf2ff 0%, #f5f8ff 100%);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 24px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      top: 11px;
+      left: 10px;
+      width: 20px;
+      height: 20px;
+      color: #999;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px 0 39px;
+      border: 1px solid #a7a7a7;
+      border-radius: 0;
+      outline: none;
+      background: #fff;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+      color: #333;
+      font-size: 16px;
+    }
+
+    .search-box input::placeholder {
+      color: #aaa;
+    }
+
+    .search-box input:focus {
+      border-color: #6f8fc9;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.08),
+        0 0 0 2px rgba(85, 130, 200, 0.15);
+    }
+
+    .search-feedback {
+      margin: 9px 0 0;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .search-feedback:empty {
+      display: none;
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 8px;
+    }
+
+    .search-results:empty {
+      display: none;
+    }
+
+    .search-result {
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #354a9b;
+      font-size: 14px;
+      text-align: left;
+      text-decoration: underline;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .search-result:hover,
+    .search-result:focus-visible {
+      background: rgba(53, 105, 168, 0.1);
+    }
+
+    .recent-bookmarks {
+      margin-top: 14px;
+    }
+
+    .bookmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #354a9b;
+      font-size: 16px;
+      text-decoration: underline;
+    }
+
+    .bookmark svg {
+      width: 20px;
+      height: 22px;
+      color: #888;
+    }
+
+    /* Dark theme (Midnight) */
+
+    html[data-aero-dark] body {
+      background: #0f1722;
+      color: #dbe7f5;
+    }
+
+    html[data-aero-dark] a,
+    html[data-aero-dark] .bookmark,
+    html[data-aero-dark] .history-item,
+    html[data-aero-dark] .open-full,
+    html[data-aero-dark] .search-result {
+      color: #8fc4ff;
+    }
+
+    html[data-aero-dark] .thumbnail {
+      border-color: #2a3a4f;
+      background: linear-gradient(180deg, #1b2838 0%, #141e2c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    html[data-aero-dark] .site-ico {
+      border-color: #36506c;
+      background: linear-gradient(180deg, #2a4058 0%, #16283c 100%);
+      color: #bfe0ff;
+    }
+
+    html[data-aero-dark] .site-name {
+      color: #e6f1fd;
+    }
+
+    html[data-aero-dark] .site-host {
+      color: #9fb6cf;
+    }
+
+    html[data-aero-dark] .welcome {
+      background: rgba(18, 28, 42, 0.98);
+      color: #dbe7f5;
+    }
+
+    html[data-aero-dark] .portal-name {
+      color: #8fc4ff;
+    }
+
+    html[data-aero-dark] .panel {
+      background: linear-gradient(105deg, #172536 0%, #1b2b3d 100%);
+    }
+
+    html[data-aero-dark] .search-box input {
+      border-color: #2c3d54;
+      background: #0e1826;
+      color: #e4eefb;
+    }
+
+    html[data-aero-dark] .search-box input::placeholder,
+    html[data-aero-dark] .search-feedback,
+    html[data-aero-dark] .history-link,
+    html[data-aero-dark] .history-url {
+      color: #9fb6cf;
+    }
+
+    html[data-aero-dark] .full-history {
+      border-color: #2a3a4f;
+      background: #141e2c;
+      color: #a9c6dd;
+    }
+
+    html[data-aero-dark] .full-history strong {
+      color: #dbe7f5;
+    }
+
+    html[data-aero-dark] .history-row {
+      border-bottom-color: #243447;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 1050px) {
+      .new-tab {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 20px;
+      }
+
+      .welcome {
+        padding: 20px;
+        font-size: 14px;
+      }
+
+      .brand-logo {
+        width: 126px;
+        height: 88px;
+      }
+
+      .portal-name {
+        font-size: 27px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .new-tab {
+        width: min(620px, calc(100% - 32px));
+        margin-top: 28px;
+        grid-template-columns: 1fr;
+      }
+
+      .thumbnail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .side-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .brand {
+        grid-column: 1 / -1;
+      }
+
+      .recent-bookmarks {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid-shell {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .welcome {
+        position: static;
+        order: 0;
+        margin-bottom: 16px;
+      }
+
+      .thumbnail-grid {
+        order: 1;
+        gap: 12px;
+      }
+
+      .side-column {
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="new-tab">
+    <section class="most-visited" aria-labelledby="most-visited-title">
+      <h1 id="most-visited-title">Most visited</h1>
+
+      <div class="grid-shell">
+        <div class="thumbnail-grid" id="mostVisitedGrid">
+          <div class="thumbnail"></div>
+          <div class="thumbnail"></div>
+          <div class="thumbnail"></div>
+          <div class="thumbnail"></div>
+          <div class="thumbnail"></div>
+          <div class="thumbnail"></div>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <button
+            class="dismiss-tip"
+            id="dismissTip"
+            type="button"
+            aria-label="Dismiss tip"
+          >×</button>
+
+          <p>
+            The &quot;Most visited&quot; area shows the websites that you use
+            most often. After using Portalicious for a while, you will see
+            your most visited sites whenever you open a new tab. You can learn
+            more about this and other features on the
+            <a
+              href="https://www.google.com/chrome/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Getting Started page</a>.
+          </p>
+        </div>
+      </div>
+
+      <button
+        class="history-link"
+        id="historyToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="fullHistory"
+      >
+        Show full history »
+      </button>
+
+      <div class="full-history" id="fullHistory" hidden>
+        <strong>History</strong>
+        <p id="fullHistoryEmpty">Your history is empty.</p>
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <div class="brand">
+        <img
+          class="brand-logo"
+          src="portalicious-logo.png"
+          alt="Portalicious logo"
+          draggable="false"
+        />
+        <div class="portal-name">Portalicious</div>
+      </div>
+
+      <section class="panel" aria-labelledby="searches-title">
+        <h2 id="searches-title">Searches</h2>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6 2.5h8l4 4V21.5H6z"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M14 2.5v4h4"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+          </svg>
+
+          <input
+            id="historySearch"
+            type="search"
+            placeholder="Search your history"
+            aria-label="Search your history"
+            autocomplete="off"
+          />
+        </div>
+
+        <p
+          class="search-feedback"
+          id="searchFeedback"
+          aria-live="polite"
+        ></p>
+        <div class="search-results" id="searchResults"></div>
+      </section>
+
+      <section
+        class="panel recent-bookmarks"
+        aria-labelledby="bookmarks-title"
+      >
+        <h2 id="bookmarks-title">Recent bookmarks</h2>
+
+        <a
+          class="bookmark"
+          href="https://www.bing.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6 1.5h8l4 4v17H6z"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="M14 1.5v4h4"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+          </svg>
+          Bing
+        </a>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    'use strict';
+
+    const api = window.aeroPage || {};
+    const TIP_KEY = 'portalicious_home_tip_dismissed';
+    const welcome = document.getElementById('welcome');
+    const dismissTip = document.getElementById('dismissTip');
+    const historyToggle = document.getElementById('historyToggle');
+    const fullHistory = document.getElementById('fullHistory');
+    const historySearch = document.getElementById('historySearch');
+    const searchFeedback = document.getElementById('searchFeedback');
+    const searchResults = document.getElementById('searchResults');
+    const grid = document.getElementById('mostVisitedGrid');
+
+    let entries = [];
+
+    function navigate(url) {
+      if (url && typeof api.navigateInBrowser === 'function') {
+        api.navigateInBrowser(url);
+      }
+    }
+
+    function tipDismissed() {
+      try {
+        return localStorage.getItem(TIP_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function hostOf(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./i, '');
+      } catch {
+        return '';
+      }
+    }
+
+    function buildMostVisited() {
+      const byHost = new Map();
+      for (const entry of entries) {
+        const host = hostOf(entry.url);
+        if (!host) continue;
+        const seen = byHost.get(host);
+        if (seen) {
+          seen.count += 1;
+        } else {
+          byHost.set(host, {
+            host,
+            count: 1,
+            url: entry.url,
+            title: entry.title || host,
+          });
+        }
+      }
+
+      const top = [...byHost.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+
+      grid.textContent = '';
+      for (let i = 0; i < 6; i++) {
+        const site = top[i];
+        if (!site) {
+          const blank = document.createElement('div');
+          blank.className = 'thumbnail';
+          grid.appendChild(blank);
+          continue;
+        }
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'thumbnail site-tile';
+        tile.title = 'Open ' + site.host;
+        tile.setAttribute('aria-label', 'Open ' + (site.title || site.host));
+
+        const icon = document.createElement('span');
+        icon.className = 'site-ico';
+        icon.textContent = site.host.charAt(0);
+
+        const name = document.createElement('span');
+        name.className = 'site-name';
+        name.textContent = site.title || site.host;
+
+        const host = document.createElement('span');
+        host.className = 'site-host';
+        host.textContent = site.host;
+
+        tile.append(icon, name, host);
+        tile.addEventListener('click', () => navigate(site.url));
+        grid.appendChild(tile);
+      }
+
+      if (welcome && (top.length > 0 || tipDismissed())) {
+        welcome.hidden = true;
+      }
+    }
+
+    function renderFullHistory() {
+      fullHistory.textContent = '';
+      const title = document.createElement('strong');
+      title.textContent = 'History';
+      fullHistory.appendChild(title);
+
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'Your history is empty.';
+        fullHistory.appendChild(empty);
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'history-list';
+      entries.slice(0, 40).forEach((entry) => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'history-item';
+        item.title = entry.url;
+        item.textContent = entry.title || entry.url;
+        item.addEventListener('click', () => navigate(entry.url));
+
+        const url = document.createElement('span');
+        url.className = 'history-url';
+        url.textContent = entry.url;
+
+        row.append(item, url);
+        list.appendChild(row);
+      });
+      fullHistory.appendChild(list);
+
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'open-full';
+      more.textContent = 'Open full history page »';
+      more.addEventListener('click', () => navigate('aero://history'));
+      fullHistory.appendChild(more);
+    }
+
+    function runSearch() {
+      const query = historySearch.value.trim();
+      searchResults.textContent = '';
+      if (!query) {
+        searchFeedback.textContent = '';
+        return;
+      }
+
+      const needle = query.toLowerCase();
+      const matches = entries
+        .filter((entry) =>
+          (entry.title || '').toLowerCase().includes(needle) ||
+          (entry.url || '').toLowerCase().includes(needle))
+        .slice(0, 8);
+
+      if (!matches.length) {
+        searchFeedback.textContent = `No local history matches “${query}”.`;
+        return;
+      }
+
+      searchFeedback.textContent = matches.length + (matches.length === 1 ? ' match' : ' matches');
+      matches.forEach((entry) => {
+        const result = document.createElement('button');
+        result.type = 'button';
+        result.className = 'search-result';
+        result.title = entry.url;
+        result.textContent = entry.title || entry.url;
+        result.addEventListener('click', () => navigate(entry.url));
+        searchResults.appendChild(result);
+      });
+    }
+
+    dismissTip.addEventListener('click', () => {
+      try {
+        localStorage.setItem(TIP_KEY, '1');
+      } catch {}
+      welcome.remove();
+    });
+
+    historyToggle.addEventListener('click', () => {
+      const isOpening = fullHistory.hidden;
+
+      fullHistory.hidden = !isOpening;
+      historyToggle.setAttribute('aria-expanded', String(isOpening));
+      historyToggle.textContent = isOpening
+        ? 'Hide full history «'
+        : 'Show full history »';
+
+      if (isOpening) renderFullHistory();
+    });
+
+    historySearch.addEventListener('input', runSearch);
+
+    async function init() {
+      try {
+        const list = typeof api.historyList === 'function' ? await api.historyList() : [];
+        entries = Array.isArray(list) ? list : [];
+      } catch {
+        entries = [];
+      }
+      buildMostVisited();
+      document.documentElement.dataset.homeReady = '1';
+    }
+
+    init();
+  </script>
+</body>
+</html>

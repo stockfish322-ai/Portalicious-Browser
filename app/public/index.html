@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="vista-sky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portalicious</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="extras.css" />
+  <link rel="stylesheet" href="vendor/clippy/clippy.css" />
+  <style>
+    /* Welcome overlay */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 30, 60, 0.6);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .welcome-card {
+      width: 560px;
+      max-width: 92vw;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(228,246,255,0.92) 100%);
+      border: 1px solid rgba(255,255,255,0.98);
+      box-shadow: 0 30px 70px rgba(4, 38, 74, 0.5), inset 0 1px 0 #fff;
+      overflow: hidden;
+      animation: popUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popUp {
+      from { transform: scale(0.92) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .welcome-header {
+      padding: 28px 32px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(220,245,255,0.3) 100%);
+    }
+    .welcome-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(10,80,140,0.3));
+      margin-bottom: 14px;
+    }
+    .welcome-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      background: linear-gradient(180deg, #09599c 0%, #1795df 55%, #1cb88f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome-sub {
+      font-size: 14px;
+      color: #3a6080;
+      margin: 0;
+    }
+    .welcome-body {
+      padding: 20px 32px 28px;
+    }
+    .welcome-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(140, 200, 240, 0.5);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .welcome-option:hover {
+      background: rgba(220, 245, 255, 0.95);
+      border-color: #4da6e8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 130, 210, 0.18);
+    }
+    .welcome-option.selected {
+      background: linear-gradient(180deg, #e6f9ff 0%, #cceeff 100%);
+      border-color: #1a96e8;
+      box-shadow: 0 0 0 2px rgba(26, 150, 232, 0.25);
+    }
+    .welcome-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #8cb8d8;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .welcome-option.selected .welcome-checkbox {
+      background: linear-gradient(180deg, #37cf73, #1aa653);
+      border-color: #1a8a4c;
+    }
+    .welcome-check-icon {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+    }
+    .welcome-option.selected .welcome-check-icon {
+      display: block;
+    }
+    .welcome-option-text h4 {
+      margin: 0 0 2px;
+      font-size: 14px;
+      color: #0a4e82;
+    }
+    .welcome-option-text p {
+      margin: 0;
+      font-size: 12px;
+      color: #4a7a9c;
+    }
+    .welcome-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .welcome-btn {
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+    .welcome-btn-skip {
+      background: rgba(200, 215, 230, 0.6);
+      color: #3a5a78;
+    }
+    .welcome-btn-skip:hover {
+      background: rgba(200, 215, 230, 0.9);
+    }
+    .welcome-btn-go {
+      background: linear-gradient(180deg, #98f7b8 0%, #37cf73 49%, #1aa653 51%, #4ae086 100%);
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 65, 25, 0.55);
+      box-shadow: 0 2px 8px rgba(14, 110, 52, 0.35), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .welcome-btn-go:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 4px 14px rgba(26, 166, 83, 0.5);
+    }
+    /* Electron frameless window: fill edge-to-edge */
+    body {
+      padding: 0;
+    }
+    .browser-shell {
+      max-width: none;
+      border-radius: 0;
+      border: none;
+    }
+    /* Titlebar drag region */
+    .safari-topbar {
+      -webkit-app-region: drag;
+    }
+    .safari-topbar button,
+    .safari-topbar input,
+    .safari-topbar form,
+    .safari-topbar .segmented-nav,
+    .safari-topbar .address-group,
+    .safari-topbar .searchbox-wrap,
+    .safari-topbar .right-menus {
+      -webkit-app-region: no-drag;
+    }
+
+    .aero-overlay{position:fixed;top:var(--aero-chrome-h,92px);left:0;right:0;bottom:0;z-index:9000;display:flex;flex-direction:column;
+      background:linear-gradient(180deg,rgba(247,253,255,0.97) 0%,rgba(219,242,252,0.97) 100%);backdrop-filter:blur(18px)}
+    .aero-overlay.hidden{display:none}
+    .aero-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 34px 16px;
+      border-bottom:1px solid rgba(120,185,225,0.45);background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(228,246,255,0.5))}
+    .aero-overlay-head h2{margin:0;font-size:22px;font-weight:700;background:linear-gradient(180deg,#09599c 0%,#1795df 55%,#1cb88f 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .aero-overlay-actions{display:flex;align-items:center;gap:10px}
+    .aero-overlay-close{width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,170,205,0.7);
+      background:linear-gradient(180deg,#fff,#dceefb);color:#2a5b80;font-size:13px;font-weight:700;cursor:pointer}
+    .aero-overlay-close:hover{background:linear-gradient(180deg,#ffe6e6,#f7c9c9);color:#a12d2d}
+    .aero-overlay-body{flex:1;overflow-y:auto;padding:22px 34px 34px;-webkit-app-region:no-drag}
+    .dl-row{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:12px;border-radius:14px;
+      background:rgba(255,255,255,0.86);border:1px solid rgba(150,205,240,0.55);
+      box-shadow:0 2px 8px rgba(16,110,180,0.07),inset 0 1px 0 #fff}
+    .dl-icon{font-size:22px}
+    .dl-main{flex:1;min-width:0}
+    .dl-name{font-size:14px;font-weight:600;color:#0a4e82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dl-meta{font-size:12px;color:#4a7a9c;margin-top:2px}
+    .dl-bar{height:6px;margin-top:8px;border-radius:999px;background:rgba(140,190,225,0.35);overflow:hidden}
+    .dl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7fd6ff,#1a96e8 60%,#1cb88f)}
+    .dl-actions{display:flex;gap:8px;flex-shrink:0}
+    .dl-empty{color:#4a7a9c;font-size:14px;padding:40px 0;text-align:center}
+    .aero-setting-row{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:16px 20px;margin-bottom:12px;
+      border-radius:14px;background:rgba(255,255,255,0.86);border:1px solid rgba(150,205,240,0.55);
+      box-shadow:0 2px 8px rgba(16,110,180,0.07),inset 0 1px 0 #fff}
+    .aero-setting-title{font-size:14px;font-weight:600;color:#0a4e82}
+    .aero-setting-desc{font-size:12px;color:#4a7a9c;margin-top:3px;max-width:560px}
+    .aero-setting-desc code{background:rgba(190,225,245,0.5);padding:1px 5px;border-radius:4px}
+    .settings-input{min-width:240px;padding:9px 14px;font-size:13px;color:#0a4e82;border-radius:999px;
+      border:1px solid rgba(120,180,220,0.8);background:rgba(255,255,255,0.95);outline:none}
+    .settings-input:focus{border-color:#1a96e8;box-shadow:0 0 0 3px rgba(26,150,232,0.18)}
+    .settings-input.wide{min-width:320px}
+    .shield-badge{position:absolute;top:-4px;right:-5px;min-width:16px;height:15px;border-radius:8px;padding:0 4px;
+      background:linear-gradient(180deg,#4ae086,#1aa653);color:#fff;font-size:9px;font-weight:700;line-height:15px;text-align:center;
+      box-shadow:0 1px 3px rgba(0,60,30,0.4);display:none}
+    .shield-badge.visible{display:block}
+    .shield-btn-wrap{position:relative;display:inline-flex}
+    .shield-btn-wrap.off .shield-badge{display:none}
+    .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:10001;padding:10px 22px;border-radius:999px;
+      background:linear-gradient(180deg,rgba(30,50,70,0.95),rgba(10,25,40,0.95));color:#eaf6ff;font-size:13px;font-weight:600;
+      box-shadow:0 10px 30px rgba(0,10,25,0.5);opacity:0;pointer-events:none;transition:opacity 0.25s ease}
+    .toast.visible{opacity:1}
+    .bm-icon{width:14px;height:14px;border-radius:3px;object-fit:contain;vertical-align:-2px;margin-right:5px}
+  </style>
+</head>
+<body>
+  <!-- Ambient Frutiger Aero Desktop Backdrop -->
+  <div class="aero-backdrop" aria-hidden="true">
+    <div class="sun-flare"></div>
+    <div class="horizon-wave"></div>
+    <div class="bokeh bokeh-1"></div>
+    <div class="bokeh bokeh-2"></div>
+    <div class="bokeh bokeh-3"></div>
+    <div class="bubbles-layer" id="bubbles-layer"></div>
+  </div>
+
+  <!-- Welcome Overlay (hidden by default, shown on first run) -->
+  <div class="welcome-overlay hidden" id="welcome-overlay">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <img src="icon.png" alt="Portalicious" class="welcome-logo" />
+        <h1 class="welcome-title">Welcome to Portalicious</h1>
+        <p class="welcome-sub">Your crystal-clear Frutiger Aero Chromium browser — with uBlock Origin &amp; Chrome Web Store extensions.</p>
+      </div>
+      <div class="welcome-body">
+        <div class="welcome-option selected" id="welcome-opt-default" tabindex="0">
+          <div class="welcome-checkbox">
+            <span class="welcome-check-icon">✓</span>
+          </div>
+          <div class="welcome-option-text">
+            <h4>Make Portalicious my default browser</h4>
+            <p>Opens Windows Settings so you can set Portalicious as your default web browser.</p>
+          </div>
+        </div>
+        <div class="welcome-option" id="welcome-opt-aero" tabindex="0" style="display:none;">
+          <div class="welcome-checkbox">
+            <span class="welcome-check-icon">✓</span>
+          </div>
+          <div class="welcome-option-text">
+            <h4>Enable Windows Aero effects</h4>
+            <p>Windows 7 starts in Lite mode to stay fast. Tick this for the full Aero look — glass blur, rising bubbles and soft shadows.</p>
+          </div>
+        </div>
+        <div class="welcome-actions">
+          <button class="welcome-btn welcome-btn-skip" id="welcome-skip-btn">Skip for now</button>
+          <button class="welcome-btn welcome-btn-go" id="welcome-go-btn">Get Started</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Aero Glass Browser Window -->
+  <div class="browser-shell" id="browser-shell">
+    <!-- Row 1: Tabs (Chrome 2009 / Windows 7 Aero style) -->
+    <div class="tab-bar">
+      <div class="tab-groups" id="tab-groups" aria-label="Tab groups"></div>
+      <div class="tab-strip" id="tab-strip" role="tablist"></div>
+      <button class="new-tab-btn" id="new-tab-btn" title="New Tab (Ctrl+T)" aria-label="New Tab"><span class="ntb-glyph" aria-hidden="true">+</span></button>
+      <div class="win-controls">
+        <button type="button" class="win-btn win-min" id="win-min-btn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><rect x="1" y="7" width="8" height="2" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="win-btn win-max" id="win-max-btn" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><rect x="1.5" y="2" width="7" height="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 2.5h7" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <button type="button" class="win-btn win-close" id="win-close-btn" title="Close" aria-label="Close">
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Navigation Toolbar -->
+    <header class="safari-topbar">
+      <div class="segmented-nav" role="group" aria-label="History Navigation">
+        <button class="seg-btn seg-back" id="back-btn" title="Back" disabled>
+          <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M2 7l4.6-4.2v2.7H12v3H6.6v2.7z" fill="currentColor"/></svg>
+        </button>
+        <button class="seg-btn seg-forward" id="forward-btn" title="Forward" disabled>
+          <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M12 7L7.4 2.8v2.7H2v3h5.4v2.7z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="nav-round-btn" id="reload-btn" title="Reload">
+        <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+          <path d="M11.1 5.1A4.4 4.4 0 1 0 11.4 8.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M11.8 2.2v3.6H8.2z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <div class="address-group">
+        <button type="button" class="add-bm-btn" id="bookmark-star-btn" title="Add Bookmark" aria-label="Add Bookmark">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 1.6l1.95 4 4.4.64-3.18 3.1.75 4.38L8 11.65l-3.92 2.07.75-4.38L1.65 6.24l4.4-.64z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="location-bar">
+          <form class="omnibox-wrap" id="omnibox-form" autocomplete="off">
+            <span class="globe-favicon" id="security-pill" title="Portalicious Web">
+              <span class="globe-shine"></span>
+            </span>
+            <input type="text" id="address-input" class="address-input" placeholder="" aria-label="Address bar" autocomplete="off" spellcheck="false" />
+            <div class="omni-suggest hidden" id="omni-suggest" role="listbox"></div>
+          </form>
+          <form class="searchbox-wrap" id="searchbox-form" autocomplete="off">
+            <button type="button" class="search-engine-btn" id="search-engine-btn" title="Choose Search Engine">
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M10 10l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span class="caret-down">&#9662;</span>
+            </button>
+            <input type="text" id="search-input" class="search-input" placeholder="Type to search" aria-label="Web search" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="search-go-btn" title="Search" aria-label="Search">
+              <svg viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="M2 1.5L8.2 5 2 8.5z" fill="currentColor"/></svg>
+            </button>
+            <div class="dropdown-menu hidden" id="search-engine-menu"></div>
+            <div class="dropdown-menu hidden" id="search-history-menu"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="right-menus">
+        <div class="menu-anchor">
+          <button type="button" class="chrome-menu-btn gel-btn" id="page-menu-btn" title="Page menu">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <path d="M3 1.5h6.6l3.4 3.4v9.6H3z" fill="#f7fbff" stroke="#3c5a80" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M9.6 1.5v3.4H13" fill="#cfe0f4" stroke="#3c5a80" stroke-width="1.1" stroke-linejoin="round"/>
+            </svg>
+            <span class="caret-down">&#9662;</span>
+          </button>
+          <div class="dropdown-menu dropdown-right hidden" id="page-menu"></div>
+        </div>
+
+        <!-- Aero Shield hidden (replaced by uBlock Origin) -->
+        <span class="shield-btn-wrap hidden" id="shield-btn-wrap" style="display:none;">
+          <button type="button" class="chrome-menu-btn" id="shield-btn" title="Aero Shield" aria-label="Aero Shield"></button>
+          <span class="shield-badge" id="shield-badge">0</span>
+        </span>
+        <div class="dropdown-menu dropdown-right hidden" id="shield-menu"></div>
+
+        <!-- Extensions -->
+        <button type="button" class="chrome-menu-btn gel-btn" id="extensions-btn" title="Extensions" aria-label="Extensions">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M13 7.5h-1V5a1 1 0 0 0-1-1H8.5V3a1.2 1.2 0 1 0-2.4 0v1H3.6a1 1 0 0 0-1 1v2.5h1a1.2 1.2 0 1 1 0 2.4h-1V13a1 1 0 0 0 1 1h2.5v-1a1.2 1.2 0 1 1 2.4 0v1H11a1 1 0 0 0 1-1V9.9h1a1.2 1.2 0 1 0 0-2.4z" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <!-- Downloads -->
+        <button type="button" class="chrome-menu-btn gel-btn" id="downloads-btn" title="Downloads (Ctrl+J)" aria-label="Downloads">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M6.6 2h2.8v5h2.4L8 11.4 4.2 7h2.4z" fill="currentColor"/>
+            <path d="M2.5 11.5v2h11v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Translator -->
+        <button type="button" class="chrome-menu-btn gel-btn" id="translate-btn" title="Translator" aria-label="Translator">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M1.8 3.2h5.4M4.5 2v1.2c0 2.8-1.3 5-3 6.1M3 6.1c.8 1.6 2.1 2.8 3.8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M8.4 13.8l2.7-6.4 2.7 6.4M9.5 11.7h3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- Rover assistant -->
+        <button type="button" class="chrome-menu-btn gel-btn" id="rover-btn" title="Rover assistant" aria-label="Rover assistant">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="11" height="8" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="6" cy="8.2" r="1.1" fill="currentColor"/>
+            <circle cx="10" cy="8.2" r="1.1" fill="currentColor"/>
+            <path d="M6.2 10.6h3.6M8 4.5V2.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Settings (Chrome 2009 Wrench) -->
+        <button type="button" class="chrome-menu-btn gel-btn" id="settings-btn" title="Settings &amp; Tools" aria-label="Settings">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M13.6 4.7a3.2 3.2 0 0 1-4.1 3.7l-4.9 4.9a1.2 1.2 0 0 1-1.7-1.7l4.9-4.9a3.2 3.2 0 0 1 3.7-4.1L9.8 4.3l1.4 1.4 1.7-1.7c.3.2.5.4.7.7z" fill="currentColor"/>
+          </svg>
+          <span class="caret-down">&#9662;</span>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- Row 3: Bookmarks Bar -->
+    <nav class="bookmarks-bar" id="bookmarks-bar" aria-label="Bookmarks Bar"></nav>
+
+    <!-- Find on page bar (Ctrl+F) -->
+    <div class="find-bar hidden" id="find-bar" role="search" aria-label="Find on page">
+      <input type="text" id="find-input" class="find-input" placeholder="Find on page" autocomplete="off" spellcheck="false" aria-label="Find on page" />
+      <span class="find-count" id="find-count">0 of 0</span>
+      <button type="button" class="find-btn" id="find-prev-btn" title="Previous match (Shift+Enter)" aria-label="Previous match">&#8593;</button>
+      <button type="button" class="find-btn" id="find-next-btn" title="Next match (Enter)" aria-label="Next match">&#8595;</button>
+      <button type="button" class="find-btn find-close" id="find-close-btn" title="Close (Esc)" aria-label="Close find bar">&#10005;</button>
+    </div>
+
+    <!-- Loading Progress Bar -->
+    <div class="aero-progress-track">
+      <div class="aero-progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- BrowserViews are rendered by Electron below this chrome area -->
+    <!-- Spacer to match CHROME_HEIGHT -->
+      <div id="page-snapshot" class="hidden" aria-hidden="true"></div>
+    <div style="flex:1;"></div>
+
+  </div>
+
+  <section class="aero-overlay hidden" id="downloads-panel" aria-label="Downloads">
+    <div class="aero-overlay-head">
+      <h2>Downloads</h2>
+      <div class="aero-overlay-actions">
+        <button class="mini-gel-btn" id="downloads-clear-btn">Clear finished</button>
+        <button class="mini-gel-btn" id="downloads-folder-btn">Open folder</button>
+        <button class="aero-overlay-close" id="downloads-close-btn" title="Close">&#10005;</button>
+      </div>
+    </div>
+    <div class="aero-overlay-body">
+      <div class="dl-toolbar">
+        <input type="text" id="downloads-search" class="settings-input dl-search" placeholder="Search downloads..." autocomplete="off" spellcheck="false" aria-label="Search downloads" />
+        <select id="downloads-category" class="settings-input dl-category" aria-label="Download type">
+          <option value="all">All files</option>
+          <option value="Documents">Documents</option>
+          <option value="Images">Images</option>
+          <option value="Video">Video</option>
+          <option value="Audio">Audio</option>
+          <option value="Archives">Archives</option>
+          <option value="Programs">Programs</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div id="downloads-list"></div>
+    </div>
+  </section>
+
+  <section class="aero-overlay hidden" id="extensions-panel" aria-label="Extensions">
+    <div class="aero-overlay-head">
+      <h2>Extensions</h2>
+      <div class="aero-overlay-actions">
+        <button class="mini-gel-btn" id="ext-store-btn">Chrome Web Store</button>
+        <button class="mini-gel-btn" id="ext-crx-btn">Install .crx...</button>
+        <button class="mini-gel-btn" id="ext-folder-btn">Load unpacked...</button>
+        <button class="aero-overlay-close" id="extensions-close-btn" title="Close">&#10005;</button>
+      </div>
+    </div>
+    <div class="aero-overlay-body">
+      <p class="ext-note" id="ext-note">Extensions are Chromium add-ons. Click <b>Chrome Web Store</b> to browse and install extensions (clicking <b>Add to Chrome</b> auto-installs in Portalicious), or paste a Chrome Web Store link / ID below. <b>uBlock Origin</b> is pre-installed for ad blocking.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="text" id="ext-store-id-input" class="settings-input" style="flex:1;width:auto;" placeholder="Paste Chrome Web Store URL or extension ID..." />
+        <button class="mini-gel-btn" id="ext-store-install-btn">Install</button>
+      </div>
+      <div id="extensions-list"></div>
+    </div>
+  </section>
+
+  <section class="aero-overlay hidden" id="settings-panel" aria-label="Settings">
+    <div class="aero-overlay-head">
+      <h2>Settings</h2>
+      <div class="aero-overlay-actions">
+        <button class="aero-overlay-close" id="settings-close-btn" title="Close">&#10005;</button>
+      </div>
+    </div>
+    <div class="settings-tabs" id="settings-tabs">
+      <button class="settings-tab active" data-tab="general">General</button>
+      <button class="settings-tab" data-tab="appearance">Appearance</button>
+      <button class="settings-tab" data-tab="performance">Performance</button>
+      <button class="settings-tab" data-tab="rover">Rover</button>
+      <button class="settings-tab" data-tab="extensions">Extensions</button>
+      <button class="settings-tab" data-tab="about">About</button>
+    </div>
+    <div class="aero-overlay-body">
+      <div class="settings-page" data-page="general">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Homepage</div><div class="aero-setting-desc">Opens for new tabs and the Home button. Use <code>aero://home</code> for the built-in homepage, or <code>aero://aerosurf</code> for the old AeroSpace page.</div></div><input type="text" id="settings-homepage" class="settings-input" spellcheck="false" autocomplete="off" placeholder="aero://home" /></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Default search engine</div><div class="aero-setting-desc">Used by the address bar and the search box. Powers the suggestion lists too.</div></div><select id="settings-search" class="settings-input"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option><option value="wikipedia">Wikipedia</option></select></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Address bar suggestions</div><div class="aero-setting-desc">Shows search suggestions while you type in the omnibox.</div></div><button class="mini-gel-btn" id="settings-suggest-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Reopen tabs from last session</div><div class="aero-setting-desc">When Portalicious opens it brings back every tab you had open when you closed it, on the same tab. On by default — turn it off to always start on your homepage. First-time users still see the welcome screen.</div></div><button class="mini-gel-btn" id="settings-restore-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Logon password</div><div class="aero-setting-desc" id="settings-password-desc">No password. Press Enter on the logon screen to open the browser.</div></div><button class="mini-gel-btn" id="settings-password-btn">Set password</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Startup sound</div><div class="aero-setting-desc">Plays the Frutiger Aero startup chime when the browser opens.</div></div><button class="mini-gel-btn" id="settings-sound-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Startup sound file</div><div class="aero-setting-desc" id="settings-sound-file-desc">Using the built-in Frutiger Aero chime. Choose an MP3, WAV, OGG, M4A or FLAC file to use your own.</div></div><div style="display:flex;gap:8px;"><button class="mini-gel-btn" id="settings-sound-choose-btn">Choose…</button><button class="mini-gel-btn" id="settings-sound-reset-btn">Default</button></div></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Interface sounds</div><div class="aero-setting-desc">Frutiger Aero glass and water sounds for buttons, tabs, alerts, clicking your assistant and finished downloads.</div></div><button class="mini-gel-btn" id="settings-uisounds-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Quick launch icons</div><div class="aero-setting-desc">Right-click any quick launch shortcut to change its icon, reset it, or delete the shortcut. Ctrl+Z brings a deleted one back.</div></div><button class="mini-gel-btn" id="settings-undo-btn">Undo (Ctrl+Z)</button></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="appearance">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Bookmarks bar</div><div class="aero-setting-desc">The quick-launch strip under the toolbar. Turn it off to hide the bar and every bookmark on it; your bookmarks are kept and come back when you switch it on again.</div></div><button class="mini-gel-btn" id="settings-bookmarksbar-btn">On</button></div>
+        <div class="aero-setting-row" id="settings-aero-row" style="display:none;"><div><div class="aero-setting-title">Windows Aero effects</div><div class="aero-setting-desc">Windows 7 and 8 start Portalicious in Lite mode to keep things smooth. Turn Aero on for the full glass look — blur, bubbles and soft shadows. You can also choose this on the welcome screen.</div></div><button class="mini-gel-btn" id="settings-aero-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Browser theme</div><div class="aero-setting-desc">Base light or dark theme. Theme Studio adds colours, shapes, wallpapers and fonts on top.</div></div><select id="settings-theme" class="settings-input"><option value="vista-sky">Light — Vista Sky</option><option value="win7-aero">Windows 7 — Aero</option><option value="win7-basic">Windows 7 — Basic</option><option value="midnight">Dark — Midnight</option></select></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Theme Studio</div><div class="aero-setting-desc">Open the full theme workshop: 14 Frutiger Aero presets, live preview, custom wallpaper, glass depth, tab shapes, fonts, home tinting and saved themes.</div></div><button class="mini-gel-btn" id="settings-studio-btn">Open Theme Studio</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Rising bubbles</div><div class="aero-setting-desc">Ambient Frutiger Aero bubbles behind the chrome.</div></div><button class="mini-gel-btn" id="settings-bubbles-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Homepage profile card</div><div class="aero-setting-desc">Your avatar, name and status on the AeroSpace homepage.</div></div><button class="mini-gel-btn" id="settings-homeprofile-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Homepage weather widget</div><div class="aero-setting-desc">The temperature and conditions card on the AeroSpace homepage.</div></div><button class="mini-gel-btn" id="settings-homeweather-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Homepage music player</div><div class="aero-setting-desc">The retro media player and playlist on the AeroSpace homepage.</div></div><button class="mini-gel-btn" id="settings-homemusic-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Homepage quick launch</div><div class="aero-setting-desc">The Quick Launch shortcuts and their Add button on the AeroSpace homepage.</div></div><button class="mini-gel-btn" id="settings-homequicklaunch-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Samsung water touch</div><div class="aero-setting-desc">Galaxy S-style water ripple when you click on the AeroSpace homepage.</div></div><button class="mini-gel-btn" id="settings-watertouch-btn">On</button></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="performance">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Graphics acceleration</div><div class="aero-setting-desc" id="settings-gpu-desc">Checking how Portalicious is rendering…</div></div></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Effects quality</div><div class="aero-setting-desc">Lite mode removes blurs, bubbles and heavy shadows so Portalicious stays smooth on older machines (Windows 7/8 or software rendering). New tabs pick it up automatically.</div></div><button class="mini-gel-btn" id="settings-lite-btn">Full</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Hardware acceleration</div><div class="aero-setting-desc">Uses your GPU for page rendering. Turn this off if pages flicker or the GPU driver crashes — the browser will relaunch.</div></div><button class="mini-gel-btn" id="settings-hwaccel-btn">On</button></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="privacy">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Aero Shield</div><div class="aero-setting-desc">Blocks ads, trackers, and annoyances across every tab using EasyList, EasyPrivacy and uBlock Origin filter sets.</div></div><button class="mini-gel-btn" id="settings-shield-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Protection level</div><div class="aero-setting-desc"><b>Full</b> adds annoyances and cookie-banner lists on top of ads + trackers.</div></div><select id="settings-strictness" class="settings-input"><option value="full">Full — ads, trackers &amp; annoyances</option><option value="standard">Standard — ads &amp; trackers</option><option value="ads">Basic — ads only</option></select></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Element hiding (cosmetic filters)</div><div class="aero-setting-desc">Hides leftover ad placeholders and empty boxes after blocking.</div></div><button class="mini-gel-btn" id="settings-cosmetic-btn">On</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Blocked so far</div><div class="aero-setting-desc" id="shield-total-desc">—</div></div><button class="mini-gel-btn" id="settings-shield-reset-btn">Reset counter</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Sites where the Shield is paused</div><div class="aero-setting-desc" id="shield-paused-desc">None. Pause the Shield for any site from the shield icon in the toolbar.</div></div><button class="mini-gel-btn" id="shield-unpause-all-btn">Resume all</button></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="rover">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Assistant mode</div><div class="aero-setting-desc">Free mode works right away with no API key. You can also choose Claude, OpenAI, or Grok to use your own key (saved on this computer only).</div></div><select id="settings-rover-provider" class="settings-input"><option value="free">Free — Built-in (no key needed)</option><option value="claude">Claude (Anthropic — API key)</option><option value="openai">OpenAI (API key)</option><option value="grok">Grok (xAI — API key)</option><option value="off">Off</option></select></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Assistant character</div><div class="aero-setting-desc">The animated helper in the corner. Rover is a cheerful guide, Clippy is the classic helper and Merlin is a wise wizard. Click the character to open the chat.</div></div><select id="settings-assistant-character" class="settings-input"><option value="Rover">Rover — cheerful guide</option><option value="Clippy">Clippy — classic helper</option><option value="Merlin">Merlin — wise wizard</option><option value="none">Off</option></select></div>
+        <div class="aero-setting-row" id="settings-rover-key-row"><div><div class="aero-setting-title">API key (optional)</div><div class="aero-setting-desc" id="settings-rover-key-desc">No key needed in Free mode.</div></div><input type="password" id="settings-rover-key" class="settings-input" placeholder="Paste key" autocomplete="off" spellcheck="false" /></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="extensions">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Manage extensions</div><div class="aero-setting-desc">Chrome Web Store installs, .crx files and unpacked folders are managed in the Extensions panel.</div></div><button class="mini-gel-btn" id="settings-extensions-btn">Open Extensions</button></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Browse the Chrome Web Store</div><div class="aero-setting-desc">Get the extensions you need straight from Google's store. Clicking <b>Add to Chrome</b> offers a one-click install in Portalicious.</div></div><button class="mini-gel-btn" id="settings-store-btn">Open Web Store</button></div>
+      </div>
+
+      <div class="settings-page hidden" data-page="about">
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Portalicious</div><div class="aero-setting-desc" id="about-info">Version 3.0.0</div></div><span class="about-logo"><img src="icon.png" alt="Portalicious" style="width:44px;height:44px;" /></span></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Engine</div><div class="aero-setting-desc" id="about-engine">Chromium</div></div></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">System support</div><div class="aero-setting-desc">Windows 7 SP1, 8, 8.1, 10 and 11 (32-bit and 64-bit) and Linux x64 (AppImage, deb and tar.gz). Portalicious picks its rendering path automatically to stay smooth on older hardware.</div></div></div>
+        <div class="aero-setting-row"><div><div class="aero-setting-title">Ad Blocking &amp; Extensions</div><div class="aero-setting-desc">Ad blocking is powered by uBlock Origin, and you can install additional extensions directly from the Chrome Web Store.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="aero-dialog hidden" id="password-dialog" role="dialog" aria-label="Logon password">
+    <div class="aero-dialog-card">
+      <h3>Logon password</h3>
+      <p>The browser asks for this password on the logon screen. The password is optional: press Remove password to have none.</p>
+      <input type="password" id="password-new" class="settings-input" placeholder="New password" autocomplete="off" spellcheck="false" />
+      <input type="password" id="password-confirm" class="settings-input" placeholder="Repeat new password" autocomplete="off" spellcheck="false" />
+      <div class="aero-dialog-error" id="password-error"></div>
+      <div class="aero-dialog-actions">
+        <button class="mini-gel-btn" id="password-remove-btn">Remove password</button>
+        <button class="mini-gel-btn" id="password-cancel-btn">Cancel</button>
+        <button class="mini-gel-btn" id="password-save-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="rover-panel hidden" id="rover-panel" aria-label="Rover assistant">
+    <div class="rover-head">
+      <span class="rover-orb"></span>
+      <b id="rover-title">Rover</b>
+      <span class="rover-sub">Browser assistant</span>
+      <button class="aero-overlay-close" id="rover-close-btn" title="Close">&#10005;</button>
+    </div>
+    <div class="rover-log" id="rover-log"></div>
+    <form class="rover-form" id="rover-form" autocomplete="off">
+      <input type="text" id="rover-input" class="rover-input" placeholder="Ask Rover..." autocomplete="off" />
+      <button type="submit" class="mini-gel-btn" id="rover-send-btn">Send</button>
+    </form>
+  </aside>
+
+  <aside class="rover-panel translate-panel hidden" id="translate-panel" aria-label="Translator">
+    <div class="rover-head">
+      <span class="translate-orb"></span>
+      <b>Translator</b>
+      <span class="rover-sub" id="translate-sub">All languages</span>
+      <button class="aero-overlay-close" id="translate-close-btn" title="Close">&#10005;</button>
+    </div>
+    <div class="translate-body">
+      <div class="translate-row">
+        <label class="translate-label" for="translate-source">From</label>
+        <select class="translate-select" id="translate-source" aria-label="Translate from"></select>
+      </div>
+      <div class="translate-row">
+        <label class="translate-label" for="translate-target">To</label>
+        <select class="translate-select" id="translate-target" aria-label="Translate to"></select>
+      </div>
+      <textarea class="translate-input" id="translate-input" placeholder="Type or paste text to translate..." spellcheck="false" aria-label="Text to translate"></textarea>
+      <div class="translate-actions">
+        <button type="button" class="mini-gel-btn" id="translate-page-btn" title="Use the text on the current page">Page text</button>
+        <button type="button" class="mini-gel-btn" id="translate-selection-btn" title="Use the selected text on the page">Selection</button>
+        <button type="button" class="mini-gel-btn" id="translate-swap-btn" title="Swap languages">Swap</button>
+        <button type="button" class="mini-gel-btn translate-go" id="translate-go-btn">Translate</button>
+      </div>
+      <div class="translate-result-wrap">
+        <div class="translate-result-head">
+          <span id="translate-detected">Translation</span>
+          <button type="button" class="mini-gel-btn" id="translate-copy-btn">Copy</button>
+        </div>
+        <div class="translate-result" id="translate-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Startup Sound -->
+  <audio id="startup-audio" preload="auto">
+    <source src="startup.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="toast" id="toast"></div>
+  <div class="zoom-toast" id="zoom-toast" aria-live="polite"></div>
+  <div class="dropdown-menu tab-context-menu hidden" id="tab-context-menu" role="menu" aria-label="Tab menu"></div>
+
+  <script src="vendor/clippy/jquery.min.js"></script>
+  <script src="vendor/clippy/clippy.js"></script>
+  <script src="electron-renderer.js"></script>
+</body>
+</html>

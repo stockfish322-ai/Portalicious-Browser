@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Download</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: "Segoe UI", "Noto Sans", "Ubuntu", "Cantarell", system-ui, sans-serif;
+    user-select: none;
+  }
+  .card {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(180deg, rgba(246, 251, 255, 0.98) 0%, rgba(214, 230, 248, 0.98) 100%);
+    box-shadow: 0 14px 34px rgba(6, 32, 62, 0.34), inset 0 1px 0 #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .icon {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 13px;
+    background: linear-gradient(180deg, #ffffff, #cfe4f9);
+    border: 1px solid #9dc2e6;
+    color: #1d5c96;
+  }
+  .name {
+    flex: 1 1 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #123a5e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .close {
+    flex: 0 0 18px;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1px solid rgba(120, 160, 200, 0.5);
+    background: linear-gradient(180deg, #fff, #dbe8f7);
+    color: #2b5a86;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .close:hover { background: linear-gradient(180deg, #fff, #c6ddf5); }
+  .bar {
+    height: 8px;
+    border-radius: 5px;
+    background: rgba(120, 160, 200, 0.35);
+    box-shadow: inset 0 1px 2px rgba(20, 60, 100, 0.28);
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #8fd3ff 0%, #3f9be8 55%, #2b7ec9 100%);
+    transition: width 0.2s linear;
+  }
+  .fill.indeterminate {
+    width: 35%;
+    animation: slide 1.15s ease-in-out infinite;
+  }
+  @keyframes slide {
+    0% { margin-left: -35%; }
+    100% { margin-left: 100%; }
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: #3a6187;
+  }
+  .meta b { color: #144a76; font-weight: 600; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .btn {
+    font: 600 11px "Segoe UI", "Noto Sans", "Ubuntu", "Cantarell", system-ui, sans-serif;
+    padding: 3px 10px;
+    border-radius: 9px;
+    border: 1px solid #8bb4da;
+    background: linear-gradient(180deg, #ffffff, #d8e8f9);
+    color: #14456e;
+    cursor: pointer;
+  }
+  .btn:hover { background: linear-gradient(180deg, #ffffff, #c3dcf5); }
+  .btn.primary {
+    border-color: #4f93ce;
+    background: linear-gradient(180deg, #bfe4ff, #79b6ec 55%, #4f9ade);
+    color: #06304f;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="top">
+      <div class="icon" id="icon">&#8681;</div>
+      <div class="name" id="name">download</div>
+      <button class="close" id="close" title="Close">&#10005;</button>
+    </div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="meta">
+      <span id="state">Starting…</span>
+      <span id="size"></span>
+    </div>
+    <div class="actions" id="actions">
+      <button class="btn" id="cancel">Cancel</button>
+      <button class="btn" id="show">Show in folder</button>
+      <button class="btn primary" id="open">Open</button>
+    </div>
+  </div>
+<script>
+  const api = window.aeroBubble;
+  const el = (id) => document.getElementById(id);
+  let currentId = null;
+  let currentState = null;
+
+  function fmt(bytes) {
+    if (!bytes || bytes < 0) return '';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let n = bytes;
+    let i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? Math.round(n) : n.toFixed(n >= 10 ? 0 : 1)) + ' ' + units[i];
+  }
+
+  function pick(items) {
+    if (!items || !items.length) return null;
+    const active = items.filter((d) => d.state === 'progressing' || d.state === 'paused');
+    if (active.length) return active[active.length - 1];
+    return items[items.length - 1];
+  }
+
+  function render(items) {
+    const d = pick(items);
+    if (!d) { el('card').classList.add('hidden'); return; }
+    el('card').classList.remove('hidden');
+    currentId = d.id;
+    currentState = d.state;
+
+    el('name').textContent = d.filename || 'download';
+    el('name').title = d.filename || 'download';
+
+    const pct = d.totalBytes > 0 ? Math.min(100, (d.receivedBytes / d.totalBytes) * 100) : 0;
+    const fill = el('fill');
+    const running = d.state === 'progressing' || d.state === 'paused';
+    fill.classList.toggle('indeterminate', running && d.totalBytes <= 0);
+    fill.style.width = running ? (d.totalBytes > 0 ? pct + '%' : '') : '100%';
+
+    el('icon').innerHTML = d.state === 'completed' ? '&#10003;' : d.state === 'interrupted' ? '&#9888;' : '&#8681;';
+
+    const label = d.state === 'completed' ? 'Completed'
+      : d.state === 'paused' ? 'Paused'
+      : d.state === 'cancelled' ? 'Cancelled'
+      : d.state === 'interrupted' ? 'Failed'
+      : (d.totalBytes > 0 ? pct.toFixed(0) + '%' : 'Downloading…');
+    el('state').innerHTML = '<b>' + label + '</b>';
+    el('size').textContent = d.totalBytes > 0
+      ? fmt(d.receivedBytes) + ' of ' + fmt(d.totalBytes)
+      : fmt(d.receivedBytes);
+
+    el('cancel').classList.toggle('hidden', !running);
+    el('open').classList.toggle('hidden', d.state !== 'completed');
+    el('show').classList.toggle('hidden', d.state !== 'completed');
+  }
+
+  el('close').addEventListener('click', () => api.close());
+  el('open').addEventListener('click', () => { if (currentId) api.action(currentId, 'open'); api.close(); });
+  el('cancel').addEventListener('click', () => { if (currentId) api.action(currentId, 'cancel'); });
+  el('show').addEventListener('click', () => { if (currentId) api.action(currentId, 'show'); api.close(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') api.close(); });
+
+  api.onDownloads(render);
+  api.ready();
+</script>
+</body>
+</html>

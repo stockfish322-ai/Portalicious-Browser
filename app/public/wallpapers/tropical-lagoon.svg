@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#39b7e8"/>
+      <stop offset="0.55" stop-color="#9fe6f2"/>
+      <stop offset="1" stop-color="#e7fbff"/>
+    </linearGradient>
+    <linearGradient id="lgWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28c3d9"/>
+      <stop offset="0.5" stop-color="#0fb4cf"/>
+      <stop offset="1" stop-color="#0a7fae"/>
+    </linearGradient>
+    <linearGradient id="lgSand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3d6"/>
+      <stop offset="1" stop-color="#f2d9a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#lgSky)"/>
+  <circle cx="1500" cy="240" r="150" fill="#fffdf2" opacity="0.9"/>
+  <circle cx="1500" cy="240" r="210" fill="#fffdf2" opacity="0.25"/>
+  <path d="M0 560 L 1920 560 L 1920 1080 L 0 1080 Z" fill="url(#lgWater)"/>
+  <path d="M0 560 Q 480 545 960 560 T 1920 560 L 1920 640 Q 1440 665 960 640 T 0 640 Z" fill="#ffffff" opacity="0.35"/>
+  <path d="M0 640 Q 480 665 960 640 T 1920 640" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+  <path d="M0 1080 L 0 960 C 400 900, 800 940, 1200 1000 C 1500 1040, 1700 1040, 1920 1020 L 1920 1080 Z" fill="url(#lgSand)"/>
+  <g fill="#0b6b52">
+    <ellipse cx="260" cy="930" rx="16" ry="90" transform="rotate(-8 260 930)"/>
+    <ellipse cx="310" cy="940" rx="14" ry="70" transform="rotate(10 310 940)"/>
+    <ellipse cx="215" cy="945" rx="12" ry="60" transform="rotate(-16 215 945)"/>
+  </g>
+  <g fill="none" stroke="#eafcff" stroke-opacity="0.7">
+    <circle cx="620" cy="760" r="18" stroke-width="2"/>
+    <circle cx="800" cy="820" r="12" stroke-width="1.6"/>
+    <circle cx="1350" cy="720" r="24" stroke-width="2.2"/>
+  </g>
+</svg>

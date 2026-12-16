@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", "Noto Sans", "Ubuntu", "Cantarell", Frutiger, "Helvetica Neue", Arial, sans-serif;
+    color: #123a52;
+    background:
+      radial-gradient(120% 90% at 18% 0%, #e2f8ff 0%, #9fe0f7 28%, #4aaede 62%, #13587e 100%);
+    background-attachment: fixed;
+    padding: 34px 20px 60px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    width: 860px;
+    max-width: 100%;
+    padding: 28px 32px 34px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,245,255,.93));
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 1px 0 #fff inset, 0 22px 60px rgba(4, 40, 74, .36);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    color: #0b5c86;
+    background: linear-gradient(180deg, #e8faff, #c3ecff);
+    border: 1px solid rgba(120, 190, 225, .7);
+  }
+  h1 {
+    margin: 14px 0 4px;
+    font-size: 30px; line-height: 1.15; font-weight: 700;
+    background: linear-gradient(180deg, #0a5185 0%, #1795df 60%, #1cb88f 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lead { margin: 0 0 20px; font-size: 14px; color: #3d627c; }
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .search-wrap {
+    flex: 1 1 260px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; height: 36px; border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(120, 170, 210, .8);
+    box-shadow: inset 0 1px 3px rgba(20, 50, 80, .14), 0 1px 0 #fff;
+  }
+  .search-wrap:focus-within { border-color: #3d9be0; box-shadow: inset 0 1px 3px rgba(20,50,80,.12), 0 0 0 3px rgba(80,170,235,.22); }
+  .search-wrap svg { flex-shrink: 0; color: #4f7f9f; }
+  #history-search {
+    flex: 1; border: none; outline: none; background: transparent;
+    font: inherit; font-size: 13.5px; color: #123a52;
+  }
+  .count { font-size: 12px; font-weight: 600; color: #2b5a77; white-space: nowrap; }
+  button {
+    font: inherit; cursor: pointer;
+    padding: 8px 18px; border-radius: 999px;
+    border: 1px solid rgba(120, 180, 220, .85);
+    background: linear-gradient(180deg, #ffffff, #d9eefb);
+    color: #0a4e82; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 1px 0 #fff inset;
+  }
+  button:hover { filter: brightness(1.04); box-shadow: 0 0 0 3px rgba(26, 150, 232, .16); }
+  #history-clear.armed {
+    color: #fff;
+    border-color: #a02626;
+    background: linear-gradient(180deg, #ff9a9a, #d84a4a 55%, #b52424);
+  }
+  .day-heading {
+    margin: 18px 0 8px; font-size: 12px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase; color: #1a6a98;
+  }
+  .day-group {
+    border-radius: 12px; overflow: hidden;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(140, 200, 240, .65);
+    box-shadow: 0 1px 0 #fff inset;
+  }
+  .hist-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(150, 200, 235, .45);
+  }
+  .hist-row:last-child { border-bottom: none; }
+  .hist-row:hover { background: rgba(214, 240, 255, .55); }
+  .hist-icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: #0b5c86;
+    background: linear-gradient(180deg, #ffffff, #cfeaff);
+    border: 1px solid rgba(130, 185, 220, .8);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .hist-main { flex: 1; min-width: 0; }
+  .hist-title {
+    display: block; max-width: 100%;
+    padding: 0; border: none; background: none; box-shadow: none;
+    border-radius: 4px;
+    text-align: left; font-size: 13.5px; font-weight: 600; color: #0a4e82;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hist-title:hover { color: #0677c2; text-decoration: underline; box-shadow: none; filter: none; }
+  .hist-url {
+    margin-top: 2px; font-size: 11.5px; color: #55758d;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hist-time { font-size: 11.5px; color: #3d627c; white-space: nowrap; }
+  .hist-remove {
+    padding: 4px 10px; font-size: 11px; border-radius: 999px;
+    border: 1px solid rgba(150, 190, 220, .8);
+    background: linear-gradient(180deg, #ffffff, #e6f3fc);
+    color: #2b5a77;
+  }
+  .hist-remove:hover { color: #8f1f1f; border-color: #d09090; box-shadow: 0 0 0 3px rgba(220, 90, 90, .14); filter: none; }
+  .empty {
+    margin-top: 18px; padding: 26px 18px; text-align: center;
+    border-radius: 12px; font-size: 13.5px; color: #3d627c;
+    background: rgba(255, 255, 255, .66);
+    border: 1px dashed rgba(130, 190, 225, .8);
+  }
+  .empty.hidden { display: none; }
+  html[data-aero-dark] body { background: radial-gradient(120% 90% at 18% 0%, #16324a 0%, #0d2236 45%, #071421 100%); color: #dbeefc; }
+  html[data-aero-dark] .card { background: linear-gradient(180deg, rgba(24, 40, 58, .95), rgba(12, 24, 38, .95)); border-color: rgba(130, 175, 225, .3); color: #dbeefc; }
+  html[data-aero-dark] .lead, html[data-aero-dark] .hist-time, html[data-aero-dark] .hist-url { color: #a9c6dd; }
+  html[data-aero-dark] .day-heading { color: #7fc4ee; }
+  html[data-aero-dark] .day-group { background: rgba(18, 32, 48, .72); border-color: rgba(120, 170, 220, .28); }
+  html[data-aero-dark] .hist-row { border-bottom-color: rgba(120, 170, 220, .18); }
+  html[data-aero-dark] .hist-row:hover { background: rgba(60, 100, 140, .22); }
+  html[data-aero-dark] .hist-title { color: #8fd0ff; }
+  html[data-aero-dark] .hist-icon { background: linear-gradient(180deg, #2a4058, #16283c); border-color: #36506c; color: #bfe0ff; }
+  html[data-aero-dark] .search-wrap { background: #0e1a2a; border-color: #2c4058; color: #dbeefc; }
+  html[data-aero-dark] #history-search { color: #dbeefc; }
+  html[data-aero-dark] button { background: linear-gradient(180deg, #2b4058, #1a2b3f); border-color: #3a5472; color: #cfe4f7; }
+  html[data-aero-dark] .empty { background: rgba(18, 32, 48, .6); border-color: rgba(120, 170, 220, .35); color: #a9c6dd; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Browsing history</span>
+    <h1>History</h1>
+    <p class="lead">Pages you visited in Portalicious. Search them, open them again, or remove what you no longer want.</p>
+
+    <div class="toolbar">
+      <label class="search-wrap">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="history-search" placeholder="Search history" autocomplete="off" spellcheck="false" aria-label="Search history">
+      </label>
+      <span class="count" id="history-count">0 pages</span>
+      <button type="button" id="history-clear">Clear all</button>
+    </div>
+
+    <div id="history-list"></div>
+    <div id="history-empty" class="empty hidden">No history yet. Pages you visit show up here.</div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  const api = window.aeroPage || {};
+  const searchInput = document.getElementById('history-search');
+  const listEl = document.getElementById('history-list');
+  const emptyEl = document.getElementById('history-empty');
+  const countEl = document.getElementById('history-count');
+  const clearBtn = document.getElementById('history-clear');
+
+  let entries = [];
+  let clearArmed = false;
+  let clearTimer = null;
+
+  function dayKey(ts) { return new Date(ts).toDateString(); }
+
+  function dayLabel(ts) {
+    const d = new Date(ts);
+    const today = new Date();
+    const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((startOf(today) - startOf(d)) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./i, ''); } catch { return ''; }
+  }
+
+  function fmtTime(ts) {
+    try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+  }
+
+  function openEntry(url) {
+    if (api.navigateInBrowser) api.navigateInBrowser(url);
+  }
+
+  async function removeEntry(entry) {
+    try { await api.historyRemove(entry.id); } catch {}
+    entries = entries.filter((e) => e.id !== entry.id);
+    render();
+  }
+
+  function render() {
+    const q = String(searchInput.value || '').trim().toLowerCase();
+    const filtered = entries.filter((e) => {
+      if (!q) return true;
+      return String(e.title || '').toLowerCase().includes(q) || String(e.url || '').toLowerCase().includes(q);
+    });
+
+    countEl.textContent = filtered.length === entries.length
+      ? entries.length + (entries.length === 1 ? ' page' : ' pages')
+      : filtered.length + ' of ' + entries.length + ' pages';
+
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      emptyEl.textContent = entries.length
+        ? 'No history matches "' + String(searchInput.value || '').trim() + '".'
+        : 'No history yet. Pages you visit show up here.';
+      emptyEl.classList.remove('hidden');
+      return;
+    }
+    emptyEl.classList.add('hidden');
+
+    let currentDay = null;
+    let group = null;
+    filtered.forEach((entry) => {
+      const key = dayKey(entry.t);
+      if (key !== currentDay) {
+        currentDay = key;
+        const heading = document.createElement('div');
+        heading.className = 'day-heading';
+        heading.textContent = dayLabel(entry.t);
+        listEl.appendChild(heading);
+        group = document.createElement('div');
+        group.className = 'day-group';
+        listEl.appendChild(group);
+      }
+
+      const row = document.createElement('div');
+      row.className = 'hist-row';
+
+      const icon = document.createElement('div');
+      icon.className = 'hist-icon';
+      const host = hostOf(entry.url);
+      icon.textContent = (host || '?').slice(0, 1).toUpperCase();
+
+      const main = document.createElement('div');
+      main.className = 'hist-main';
+
+      const titleBtn = document.createElement('button');
+      titleBtn.type = 'button';
+      titleBtn.className = 'hist-title';
+      titleBtn.textContent = entry.title || host || entry.url;
+      titleBtn.title = 'Open ' + entry.url;
+      titleBtn.addEventListener('click', () => openEntry(entry.url));
+
+      const urlEl = document.createElement('div');
+      urlEl.className = 'hist-url';
+      urlEl.textContent = entry.url;
+
+      main.append(titleBtn, urlEl);
+
+      const time = document.createElement('span');
+      time.className = 'hist-time';
+      time.textContent = fmtTime(entry.t);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'hist-remove';
+      removeBtn.textContent = 'Remove';
+      removeBtn.title = 'Remove from history';
+      removeBtn.addEventListener('click', () => removeEntry(entry));
+
+      row.append(icon, main, time, removeBtn);
+      group.appendChild(row);
+    });
+  }
+
+  searchInput.addEventListener('input', render);
+
+  clearBtn.addEventListener('click', async () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      clearBtn.textContent = 'Click again to clear all';
+      clearBtn.classList.add('armed');
+      clearTimer = setTimeout(() => {
+        clearArmed = false;
+        clearBtn.textContent = 'Clear all';
+        clearBtn.classList.remove('armed');
+      }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    clearBtn.textContent = 'Clear all';
+    clearBtn.classList.remove('armed');
+    try { await api.historyClear(); } catch {}
+    entries = [];
+    render();
+  });
+
+  (async () => {
+    try {
+      const list = await api.historyList();
+      entries = Array.isArray(list) ? list : [];
+    } catch {
+      entries = [];
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

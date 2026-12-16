@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0899d6"/>
+      <stop offset="0.5" stop-color="#0a7ec0"/>
+      <stop offset="1" stop-color="#053e6e"/>
+    </linearGradient>
+    <radialGradient id="lightRay" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#bff3ff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#bff3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9d7a"/>
+      <stop offset="1" stop-color="#c94f5e"/>
+    </linearGradient>
+    <linearGradient id="coral2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b4ec51"/>
+      <stop offset="1" stop-color="#3e8e2f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sea)"/>
+  <polygon points="300,0 420,0 220,1080 60,1080" fill="url(#lightRay)" opacity="0.6"/>
+  <polygon points="900,0 1040,0 1240,1080 1080,1080" fill="url(#lightRay)" opacity="0.45"/>
+  <polygon points="1600,0 1740,0 1860,1080 1700,1080" fill="url(#lightRay)" opacity="0.5"/>
+  <g fill="url(#coral)">
+    <path d="M180 1080 C 200 960, 160 900, 210 830 C 260 880, 240 960, 300 1080 Z"/>
+    <path d="M260 1080 C 300 980, 340 950, 330 870 C 280 900, 270 990, 220 1080 Z" opacity="0.85"/>
+  </g>
+  <g fill="url(#coral2)">
+    <path d="M1500 1080 C 1560 980, 1520 900, 1590 820 C 1640 900, 1610 990, 1680 1080 Z"/>
+    <path d="M1650 1080 C 1700 1000, 1740 970, 1720 890 C 1670 930, 1680 1010, 1600 1080 Z" opacity="0.85"/>
+  </g>
+  <g fill="none" stroke="#eafcff" stroke-opacity="0.6">
+    <circle cx="500" cy="300" r="22" stroke-width="2"/>
+    <circle cx="1100" cy="460" r="16" stroke-width="1.6"/>
+    <circle cx="820" cy="180" r="28" stroke-width="2.2"/>
+    <circle cx="1400" cy="240" r="12" stroke-width="1.4"/>
+  </g>
+  <g fill="#ffe08a">
+    <ellipse cx="700" cy="700" rx="26" ry="34" transform="rotate(-18 700 700)"/>
+    <ellipse cx="1200" cy="620" rx="20" ry="26" transform="rotate(14 1200 620)" opacity="0.85"/>
+  </g>
+  <path d="M0 1000 Q 480 940 960 1000 T 1920 1000 L 1920 1080 L 0 1080 Z" fill="#042c50" opacity="0.8"/>
+</svg>

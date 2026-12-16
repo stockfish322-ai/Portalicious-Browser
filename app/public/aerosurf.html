@@ -1,0 +1,3128 @@
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portalicious</title>
+    <style>
+        :root {
+            --aero-blur: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Noto Sans', 'Ubuntu', 'Cantarell', 'Calibri', 'Lucida Grande', Tahoma, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background-color: #0072ff;
+            background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2532&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* GPU-Accelerated Samsung Galaxy S3 Water Touch Ripple */
+        .s3-water-ripple {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            width: 140px;
+            height: 140px;
+            margin-left: -70px;
+            margin-top: -70px;
+            will-change: transform, opacity;
+            contain: layout style paint;
+        }
+
+        .s3-ring-1, .s3-ring-2, .s3-ring-3 {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        .s3-ring-1 {
+            border: 2.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 10px rgba(0, 225, 255, 0.8),
+                        inset 0 0 10px rgba(255, 255, 255, 0.85);
+            animation: s3WaveOuter 0.65s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+        }
+
+        .s3-ring-2 {
+            border: 2px solid rgba(155, 245, 255, 0.85);
+            box-shadow: 0 0 6px rgba(0, 200, 255, 0.65);
+            animation: s3WaveInner 0.55s cubic-bezier(0.16, 0.84, 0.32, 1) 0.05s forwards;
+            opacity: 0;
+        }
+
+        .s3-ring-3 {
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(0,225,255,0.55) 40%, transparent 70%);
+            animation: s3SplashCore 0.32s ease-out forwards;
+        }
+
+        @keyframes s3WaveOuter {
+            0% { transform: scale3d(0.06, 0.06, 1); opacity: 1; }
+            100% { transform: scale3d(1, 1, 1); opacity: 0; }
+        }
+
+        @keyframes s3WaveInner {
+            0% { transform: scale3d(0.04, 0.04, 1); opacity: 0.95; }
+            100% { transform: scale3d(0.68, 0.68, 1); opacity: 0; }
+        }
+
+        @keyframes s3SplashCore {
+            0% { transform: scale3d(0.08, 0.08, 1); opacity: 1; }
+            100% { transform: scale3d(0.35, 0.35, 1); opacity: 0; }
+        }
+
+        .aurora {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 20%, rgba(0, 255, 255, 0.35), transparent 45%),
+                        radial-gradient(circle at 80% 30%, rgba(124, 252, 0, 0.25), transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hardware-Accelerated Rising Frutiger Aero Bubbles Layer */
+        #bubble-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 4;
+            contain: strict;
+        }
+
+        .aero-bubble {
+            position: absolute;
+            bottom: -120px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 68% 72%,
+                rgba(255, 255, 255, 0.04) 0%,
+                rgba(130, 235, 255, 0.18) 48%,
+                rgba(0, 215, 255, 0.42) 78%,
+                rgba(255, 255, 255, 0.78) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.65);
+            will-change: transform, opacity;
+            animation: bubbleRise linear infinite;
+        }
+
+        .aero-bubble::after {
+            content: "";
+            position: absolute;
+            top: 14%;
+            left: 18%;
+            width: 32%;
+            height: 22%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%);
+            transform: rotate(-30deg);
+        }
+
+        @keyframes bubbleRise {
+            0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
+            10% { opacity: 0.9; }
+            50% { transform: translate3d(var(--sway, 24px), -55vh, 0) scale(1); }
+            90% { opacity: 0.9; }
+            100% { transform: translate3d(calc(var(--sway, 24px) * -0.6), -118vh, 0) scale(1.08); opacity: 0; }
+        }
+
+        /* True Transparent Windows 7 / Vista Aero Glass Window Frame */
+        .aero-window {
+            width: 930px;
+            height: 630px;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(160, 225, 255, 0.06) 45%,
+                rgba(0, 80, 140, 0.08) 70%,
+                rgba(255, 255, 255, 0.16) 100%
+            );
+            backdrop-filter: blur(var(--aero-blur, 8px)) saturate(135%);
+            -webkit-backdrop-filter: blur(var(--aero-blur, 8px)) saturate(135%);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45),
+                        0 0 0 1px rgba(0, 35, 70, 0.35),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .aero-window::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -45%; width: 90%; height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.16) 45%,
+                rgba(255, 255, 255, 0.03) 55%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-28deg);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .title-bar {
+            height: 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.02) 100%);
+            position: relative;
+            z-index: 2;
+        }
+
+        .window-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 13.5px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.9),
+                         0 1px 4px rgba(0, 0, 0, 0.9),
+                         0 0 3px rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .win-btn {
+            width: 28px;
+            height: 19px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.12) 50%,
+                rgba(0, 30, 60, 0.22) 50%,
+                rgba(255, 255, 255, 0.25) 100%
+            );
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.3);
+            color: white;
+            font-size: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            text-shadow: 0 1px 2px black;
+        }
+
+        .win-btn.close {
+            background: linear-gradient(
+                180deg,
+                rgba(248, 153, 141, 0.85) 0%,
+                rgba(229, 76, 60, 0.85) 50%,
+                rgba(192, 33, 17, 0.88) 50%,
+                rgba(241, 112, 97, 0.85) 100%
+            );
+            width: 42px;
+        }
+        .win-btn:hover { filter: brightness(1.25); }
+
+        /* Translucent Inner Window Body */
+        .window-body {
+            flex: 1;
+            margin: 0 10px 10px 10px;
+            background: rgba(215, 242, 255, 0.12);
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            box-shadow: 0 0 0 1px rgba(0, 35, 75, 0.22),
+                        inset 0 0 20px rgba(255, 255, 255, 0.12);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Translucent Aero Glass Navigation Bar */
+        .navbar {
+            height: 50px;
+            background: linear-gradient(
+                180deg,
+                rgba(120, 212, 255, 0.44) 0%,
+                rgba(35, 160, 230, 0.38) 49%,
+                rgba(0, 115, 185, 0.45) 50%,
+                rgba(0, 170, 245, 0.34) 100%
+            );
+            border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 2px 10px rgba(0, 30, 70, 0.14),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            padding: 8px 18px;
+            border-radius: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.38) 0%,
+                rgba(255, 255, 255, 0.08) 50%,
+                rgba(0, 35, 70, 0.16) 50%,
+                rgba(255, 255, 255, 0.22) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.18), inset 0 1px 1px rgba(255,255,255,0.75);
+            transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(
+                180deg,
+                rgba(180, 236, 81, 0.82) 0%,
+                rgba(126, 211, 33, 0.78) 49%,
+                rgba(85, 163, 0, 0.82) 50%,
+                rgba(139, 232, 54, 0.78) 100%
+            );
+            border-color: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 0 12px rgba(126, 211, 33, 0.65), inset 0 1px 2px rgba(255,255,255,0.9);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn.settings-btn {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px 6px 12px;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.38) 0%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(0, 43, 77, 0.25) 50%,
+                rgba(0, 198, 255, 0.3) 100%
+            );
+        }
+
+        /* Skeuomorphic 3D Gear Icon */
+        .skeuo-gear-svg {
+            width: 20px;
+            height: 20px;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            flex-shrink: 0;
+        }
+        .nav-btn.settings-btn:hover .skeuo-gear-svg {
+            transform: rotate(65deg) scale(1.06);
+        }
+
+        /* Crystal-Clear Translucent Content Area */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 265px 1fr;
+            flex: 1;
+            padding: 16px 20px;
+            gap: 20px;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.16) 0%,
+                rgba(195, 235, 255, 0.12) 100%
+            );
+            overflow-y: auto;
+        }
+
+        .content-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        .content-grid::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(91, 192, 222, 0.65), rgba(0, 123, 182, 0.65));
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Translucent Glass Widgets with Dynamic Blur */
+        .widget {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.42) 0%,
+                rgba(215, 242, 255, 0.26) 100%
+            );
+            backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            -webkit-backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            box-shadow: 0 4px 14px rgba(0, 50, 110, 0.12),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+            padding: 10px 12px;
+            position: relative;
+        }
+
+        .profile-widget {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+        }
+        .profile-widget:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.52) 0%,
+                rgba(215, 242, 255, 0.36) 100%
+            );
+            box-shadow: 0 6px 16px rgba(0, 120, 215, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.75);
+        }
+        /* Same Windows 7 glossy white/ice-blue double-beveled frame as the
+           login screen, scaled from 140px to 54px. */
+        .avatar-frame {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            padding: 4px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #ffffff 0%, #eef5fc 55%, #d6e6f5 100%);
+            border: 1px solid #8ea8c3;
+            box-shadow:
+                inset 0 2px 2px #ffffff,
+                0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: box-shadow .28s ease, transform .28s ease;
+            position: relative;
+        }
+        .profile-widget:hover .avatar-frame,
+        .profile-widget:focus-visible .avatar-frame {
+            box-shadow:
+                inset 0 2px 2px #ffffff,
+                0 8px 18px rgba(0, 0, 0, 0.4),
+                0 0 0 3px rgba(170, 230, 255, 0.35);
+        }
+        .avatar-inner-mat {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 1px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #ffffff 0%, #eef5fc 100%);
+            box-shadow:
+                inset 0 0 0 1px #c8daec,
+                inset 0 0 0 2px #ffffff;
+            overflow: hidden;
+        }
+        .avatar-inner-mat::after {
+            content: "";
+            position: absolute;
+            inset: 1px;
+            border-radius: 4px;
+            pointer-events: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+            background: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80') center/cover;
+            display: block;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        .status-dot {
+            display: inline-block;
+            width: 10px; height: 10px;
+            background: radial-gradient(circle at 3px 3px, #b4ec51, #429321);
+            border-radius: 50%;
+            box-shadow: 0 0 5px #7ED321;
+        }
+
+        .weather-widget {
+            background: linear-gradient(
+                180deg,
+                rgba(79, 172, 254, 0.48) 0%,
+                rgba(0, 242, 254, 0.34) 100%
+            );
+            color: white;
+            text-shadow: 0 1px 3px rgba(0, 30, 60, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 4px 12px rgba(0, 120, 215, 0.18),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+        }
+        .weather-icon {
+            font-size: 34px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+        }
+
+        /* Smoked Black Aero Glass Media Player */
+        .media-player {
+            background: linear-gradient(
+                180deg,
+                rgba(60, 70, 82, 0.56) 0%,
+                rgba(28, 35, 42, 0.62) 48%,
+                rgba(10, 14, 18, 0.68) 50%,
+                rgba(35, 44, 54, 0.58) 100%
+            );
+            backdrop-filter: blur(var(--aero-blur, 8px));
+            -webkit-backdrop-filter: blur(var(--aero-blur, 8px));
+            color: #00ffcc;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                        0 5px 14px rgba(0, 0, 0, 0.32);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .mp-search-box {
+            display: flex;
+            gap: 5px;
+        }
+        .mp-search-input {
+            flex: 1;
+            background: rgba(3, 18, 14, 0.62);
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 14px;
+            padding: 4px 10px;
+            color: #7efce0;
+            font-size: 11px;
+            font-family: 'Segoe UI', 'Noto Sans', 'Ubuntu', 'Cantarell', sans-serif;
+            outline: none;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.15);
+            user-select: text;
+        }
+        .mp-search-input::placeholder {
+            color: rgba(126, 252, 224, 0.55);
+        }
+        .mp-search-input:focus {
+            border-color: #00ffcc;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.7), 0 0 6px rgba(0, 255, 204, 0.45);
+        }
+        .mp-search-btn {
+            background: linear-gradient(180deg, rgba(91, 192, 222, 0.85) 0%, rgba(0, 123, 182, 0.85) 50%, rgba(0, 77, 115, 0.88) 50%, rgba(0, 153, 230, 0.85) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 14px;
+            color: white;
+            font-size: 11px;
+            padding: 0 9px;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.65);
+        }
+        .mp-search-btn:hover { filter: brightness(1.15); }
+
+        .mp-screen {
+            background: linear-gradient(180deg, rgba(4, 24, 18, 0.68) 0%, rgba(8, 42, 32, 0.68) 100%);
+            border: 1px solid rgba(0, 255, 204, 0.28);
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 200, 0.15);
+        }
+
+        .mp-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .mp-marquee-wrap {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .mp-marquee-text {
+            display: inline-block;
+            color: #00ffcc;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.5);
+            animation: scrollText 11s linear infinite;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(10%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .mp-progress-bg {
+            width: 100%;
+            height: 5px;
+            background: rgba(2, 13, 10, 0.65);
+            border: 1px solid rgba(0, 255, 204, 0.28);
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 3px 0 4px 0;
+            overflow: hidden;
+        }
+        .mp-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #7ED321, #00ffcc);
+            box-shadow: 0 0 6px #7ED321;
+            transition: width 0.1s linear;
+        }
+
+        .mp-eq-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #7ED321;
+            font-size: 10px;
+            text-shadow: 0 0 4px rgba(126, 211, 33, 0.5);
+        }
+
+        .mp-song-list-container {
+            background: rgba(3, 18, 14, 0.62);
+            border: 1px solid rgba(0, 255, 204, 0.26);
+            border-radius: 6px;
+            padding: 4px;
+            max-height: 92px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55);
+        }
+        .mp-song-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .mp-song-list-container::-webkit-scrollbar-track {
+            background: rgba(2, 10, 8, 0.4);
+        }
+        .mp-song-list-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(0, 198, 255, 0.75), rgba(0, 114, 255, 0.75));
+            border-radius: 3px;
+        }
+        .mp-list-header {
+            font-size: 9px;
+            color: #7ED321;
+            font-family: Consolas, monospace;
+            padding: 1px 4px 3px 4px;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.18);
+            letter-spacing: 0.5px;
+        }
+        .mp-result-item {
+            padding: 4px 6px;
+            font-size: 10.5px;
+            color: #b8fff0;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.08);
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s;
+        }
+        .mp-result-item:hover {
+            background: rgba(0, 255, 204, 0.2);
+            color: #ffffff;
+        }
+        .mp-result-item.playing {
+            background: linear-gradient(90deg, rgba(126, 211, 33, 0.45), rgba(0, 255, 204, 0.18));
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .mp-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding-top: 2px;
+        }
+        .mp-btn {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, rgba(160, 160, 160, 0.75) 0%, rgba(70, 70, 70, 0.75) 50%, rgba(20, 20, 20, 0.8) 50%, rgba(60, 60, 60, 0.75) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: white;
+            font-size: 10px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.5);
+        }
+        .mp-btn:hover { filter: brightness(1.2); }
+        .mp-btn.play {
+            width: 32px; height: 32px;
+            font-size: 13px;
+            background: linear-gradient(180deg, rgba(91, 192, 222, 0.88) 0%, rgba(0, 123, 182, 0.88) 50%, rgba(0, 77, 115, 0.9) 50%, rgba(0, 153, 230, 0.88) 100%);
+            border-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 10px rgba(0, 180, 255, 0.5), inset 0 1px 2px white;
+        }
+
+        .main-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        /* Tab Views */
+        .tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: tabFadeIn 0.22s ease-out;
+        }
+        .tab-pane.active {
+            display: flex;
+        }
+
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Translucent Glass Web Search Bar */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.44) 0%,
+                rgba(215, 242, 255, 0.28) 100%
+            );
+            backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            -webkit-backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            padding: 10px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.75),
+                        0 4px 12px rgba(0, 60, 130, 0.12);
+        }
+        .search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0 15px;
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            color: #003355;
+            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+            user-select: text;
+        }
+        .search-input::placeholder {
+            color: rgba(0, 65, 110, 0.65);
+        }
+        .search-btn {
+            padding: 8px 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: linear-gradient(180deg, rgba(180, 236, 81, 0.88) 0%, rgba(126, 211, 33, 0.85) 49%, rgba(85, 163, 0, 0.88) 50%, rgba(139, 232, 54, 0.85) 100%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 -1px 1px rgba(0,0,0,0.45);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+        }
+        .search-btn:hover { filter: brightness(1.08); }
+
+        .hero-banner {
+            height: 145px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800&auto=format&fit=crop&q=80') center/cover;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 100%);
+            border-radius: 10px 10px 50% 50% / 10px 10px 15% 15%;
+        }
+        .hero-text {
+            color: white;
+            z-index: 2;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.75);
+        }
+
+        .quick-launch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: -5px;
+        }
+
+        .quick-launch-title {
+            color: #00385c;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .add-shortcut-pill {
+            padding: 4px 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: linear-gradient(180deg, rgba(180, 236, 81, 0.88) 0%, rgba(126, 211, 33, 0.84) 49%, rgba(85, 163, 0, 0.88) 50%, rgba(139, 232, 54, 0.85) 100%);
+            color: white;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-shadow: 0 -1px 1px rgba(0,0,0,0.4);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.18), inset 0 1px 1px rgba(255,255,255,0.9);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .add-shortcut-pill:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            padding-bottom: 6px;
+        }
+
+        /* Translucent Aero Glass Quick Launch Tiles & Transparent Borders */
+        .quick-link {
+            position: relative;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.44) 0%,
+                rgba(220, 242, 255, 0.28) 50%,
+                rgba(180, 225, 255, 0.22) 50%,
+                rgba(235, 248, 255, 0.34) 100%
+            );
+            backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            -webkit-backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            border: 1px solid rgba(255, 255, 255, 0.54);
+            border-radius: 12px;
+            padding: 13px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #00385c;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+            font-weight: 700;
+            font-size: 12.5px;
+            box-shadow: 0 4px 10px rgba(0, 50, 110, 0.12),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+        .quick-link span {
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+        .quick-link:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.58) 0%,
+                rgba(215, 242, 255, 0.4) 50%,
+                rgba(175, 225, 255, 0.34) 50%,
+                rgba(235, 250, 255, 0.48) 100%
+            );
+            box-shadow: 0 8px 18px rgba(0, 140, 255, 0.25), inset 0 0 10px rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.85);
+        }
+
+        .quick-link.add-card {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.34) 0%,
+                rgba(210, 240, 255, 0.2) 100%
+            );
+            border: 1.5px dashed rgba(255, 255, 255, 0.68);
+        }
+        .quick-link.add-card:hover {
+            border-style: solid;
+            border-color: rgba(180, 236, 81, 0.9);
+        }
+
+        .remove-shortcut-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: linear-gradient(180deg, #ff8a7a 0%, #e53924 50%, #b81d0a 50%, #f25c4a 100%);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.15s, transform 0.15s;
+            z-index: 8;
+        }
+        .quick-link:hover .remove-shortcut-btn {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .remove-shortcut-btn:hover {
+            filter: brightness(1.15);
+            transform: scale(1.12) !important;
+        }
+
+        /* First-Gen 2007 iOS / Web 2.0 Skeuomorphic App Icon Containers */
+        .skeuo-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.42), 
+                        inset 0 1.5px 2px rgba(255,255,255,0.95), 
+                        inset 0 -3px 5px rgba(0,0,0,0.55);
+            flex-shrink: 0;
+        }
+
+        .skeuo-icon::after {
+            content: "";
+            position: absolute;
+            top: -2px; left: -8%; width: 116%; height: 50%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.14) 100%);
+            border-radius: 14px 14px 50% 50% / 14px 14px 22% 22%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .skeuo-icon svg {
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .skeuo-icon img.custom-favicon {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border-radius: 8px;
+            z-index: 2;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+        }
+
+        .yt-skeuo {
+            background: linear-gradient(180deg, #754c29 0%, #4e2f16 55%, #2d1808 100%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .wiki-skeuo {
+            background: radial-gradient(circle at 50% 25%, #f5f2eb 0%, #c8c2b4 65%, #7a7467 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+        .music-skeuo {
+            background: radial-gradient(circle at 50% 25%, #b8f542 0%, #68b800 58%, #2e5c00 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+        .forum-skeuo {
+            background: radial-gradient(circle at 50% 20%, #cceeff 0%, #3399ff 60%, #004499 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+        .custom-skeuo {
+            background: radial-gradient(circle at 50% 25%, #ffffff 0%, #bfe6ff 48%, #2b88d8 85%, #003d73 100%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .add-skeuo {
+            background: radial-gradient(circle at 50% 25%, #dcff9e 0%, #7ED321 55%, #2f6600 100%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* ==============================================================
+           INNER PAGES: ECO-BLOG, PHOTO GALLERY, DOWNLOADS, GUESTBOOK
+           ============================================================== */
+        .aero-glass-card {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.48) 0%,
+                rgba(215, 242, 255, 0.32) 100%
+            );
+            backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            -webkit-backdrop-filter: blur(calc(var(--aero-blur, 8px) * 0.75));
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            box-shadow: 0 4px 14px rgba(0, 50, 110, 0.12),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.78);
+            padding: 14px 16px;
+        }
+
+        .page-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: linear-gradient(
+                180deg,
+                rgba(91, 192, 222, 0.55) 0%,
+                rgba(0, 123, 182, 0.52) 50%,
+                rgba(0, 95, 145, 0.58) 50%,
+                rgba(0, 165, 235, 0.48) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            box-shadow: 0 4px 12px rgba(0, 45, 95, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 25, 55, 0.7);
+        }
+
+        .blog-post-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .blog-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #005580;
+        }
+        .blog-mood-pill {
+            padding: 2px 9px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            color: #004466;
+            font-size: 10.5px;
+        }
+        .blog-body-text {
+            font-size: 13px;
+            line-height: 1.45;
+            color: #0c2b40;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+            user-select: text;
+        }
+        .blog-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .aero-mini-btn {
+            padding: 4px 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(200,235,255,0.55) 100%);
+            color: #00385c;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), inset 0 1px 0 #fff;
+            transition: transform 0.12s, filter 0.12s;
+        }
+        .aero-mini-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        /* Photo Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .gallery-item {
+            border-radius: 11px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            background: rgba(255, 255, 255, 0.38);
+            box-shadow: 0 4px 12px rgba(0, 45, 95, 0.16), inset 0 1px 0 rgba(255,255,255,0.8);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .gallery-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 120, 215, 0.28);
+            border-color: #fff;
+        }
+        .gallery-thumb {
+            height: 105px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .gallery-thumb::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 42%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+        .gallery-caption-bar {
+            padding: 7px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #003355;
+        }
+
+        /* Downloads List */
+        .download-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .dl-progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(0, 40, 75, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            margin-top: 5px;
+            display: none;
+        }
+        .dl-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #7ED321, #00f2fe);
+            box-shadow: 0 0 8px #7ED321;
+            transition: width 0.12s linear;
+        }
+
+        /* Translucent Glass Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 20, 45, 0.22);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-overlay.active {
+            display: flex;
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .settings-window {
+            width: 500px;
+            max-height: 92vh;
+            height: auto;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.7);
+        }
+
+        .shortcut-window {
+            width: 420px;
+            height: auto;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.7);
+        }
+
+        .lightbox-window {
+            width: 640px;
+            height: auto;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.75);
+        }
+
+        .settings-content {
+            padding: 13px 18px;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.62) 0%,
+                rgba(215, 242, 255, 0.48) 100%
+            );
+            backdrop-filter: blur(var(--aero-blur, 8px));
+            -webkit-backdrop-filter: blur(var(--aero-blur, 8px));
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            max-height: calc(92vh - 55px);
+            overflow-y: auto;
+        }
+
+        .settings-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #004470;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+            padding-bottom: 3px;
+            margin-top: 2px;
+        }
+
+        .form-row-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .form-group label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #00385c;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+        .aero-input, .aero-select, .aero-textarea {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.65);
+            font-size: 12.5px;
+            color: #112233;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.8);
+            outline: none;
+            user-select: text;
+        }
+        .aero-textarea {
+            resize: vertical;
+            min-height: 54px;
+            font-family: inherit;
+        }
+        .aero-input:focus, .aero-select:focus, .aero-textarea:focus {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: #0099e6;
+            box-shadow: 0 0 6px rgba(0, 153, 230, 0.45), inset 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+        /* Glossy Frutiger Aero Glass Blur Slider */
+        .blur-slider-box {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(220, 242, 255, 0.38) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 90, 180, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .blur-slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #00385c;
+        }
+
+        .blur-badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #5bc0de 0%, #007bb6 100%);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .blur-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .aero-range {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 8px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.7) 0%, #5bc0de 50%, #0072ff 100%);
+            border: 1px solid rgba(0, 90, 160, 0.35);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .aero-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #b4ec51 45%, #429321 90%);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.9);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .aero-range::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        .shortcut-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(215, 240, 255, 0.36) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .effects-toggle-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .aero-checkbox-card {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(225, 245, 255, 0.38) 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(0, 90, 180, 0.08);
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #00385c;
+        }
+        .aero-checkbox-card:hover {
+            border-color: rgba(255, 255, 255, 0.9);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(215, 242, 255, 0.52) 100%);
+        }
+        .aero-checkbox-card input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #55a300;
+            cursor: pointer;
+        }
+
+        .avatar-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .preset-avatars {
+            display: flex;
+            gap: 8px;
+        }
+        .preset-thumb, .wallpaper-thumb {
+            width: 42px; height: 42px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .wallpaper-thumb {
+            width: 58px;
+            height: 36px;
+            border-radius: 6px;
+        }
+        .preset-thumb:hover, .preset-thumb.selected,
+        .wallpaper-thumb:hover, .wallpaper-thumb.selected {
+            transform: scale(1.08);
+            border-color: #7ED321;
+            box-shadow: 0 0 8px rgba(126, 211, 33, 0.85);
+        }
+
+        .upload-btn {
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #00385c;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(220, 242, 255, 0.55) 50%, rgba(190, 228, 255, 0.55) 50%, rgba(240, 250, 255, 0.7) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), inset 0 1px 0 white;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        .upload-btn:hover { filter: brightness(1.06); }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 2px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+        }
+        .btn-cancel {
+            padding: 7px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: linear-gradient(180deg, rgba(242, 247, 252, 0.72) 0%, rgba(217, 232, 245, 0.58) 50%, rgba(196, 219, 237, 0.58) 50%, rgba(232, 242, 250, 0.7) 100%);
+            color: #1f4260;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SHARED SKEUOMORPHIC SVG DEFS -->
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;">
+        <defs>
+            <linearGradient id="gearChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="30%" stop-color="#d8e4f0"/>
+                <stop offset="55%" stop-color="#7f94ab"/>
+                <stop offset="80%" stop-color="#d0dce8"/>
+                <stop offset="100%" stop-color="#495a6e"/>
+            </linearGradient>
+            <linearGradient id="gearInnerRim" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#52657a"/>
+            </linearGradient>
+            <radialGradient id="gearAquaCore" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#b8ffff"/>
+                <stop offset="45%" stop-color="#00c6ff"/>
+                <stop offset="85%" stop-color="#0052a3"/>
+                <stop offset="100%" stop-color="#002b59"/>
+            </radialGradient>
+        </defs>
+    </svg>
+
+    <div class="aurora"></div>
+    <div id="bubble-layer"></div>
+
+    <div class="aero-window">
+        
+        <div class="title-bar">
+            <div class="window-title">
+                <span>🌐</span> AeroSpace // Home Portal - Windows Internet Explorer
+            </div>
+            <div class="window-controls">
+                <div class="win-btn">_</div>
+                <div class="win-btn">□</div>
+                <div class="win-btn close">✕</div>
+            </div>
+        </div>
+
+        <div class="window-body">
+            
+            <nav class="navbar">
+                <a href="javascript:void(0)" class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">Home</a>
+                <a href="javascript:void(0)" class="nav-btn" data-tab="blog" onclick="switchTab('blog', this)">My Eco-Blog</a>
+                <a href="javascript:void(0)" class="nav-btn" data-tab="gallery" onclick="switchTab('gallery', this)">Photo Gallery</a>
+                <a href="javascript:void(0)" class="nav-btn" data-tab="downloads" onclick="switchTab('downloads', this)">Downloads</a>
+                <a href="javascript:void(0)" class="nav-btn" data-tab="guestbook" onclick="switchTab('guestbook', this)">Guestbook</a>
+                <button class="nav-btn settings-btn" onclick="openSettings()">
+                    <!-- 3D Skeuomorphic Metallic & Aqua Glass Gear Icon -->
+                    <svg class="skeuo-gear-svg" viewBox="0 0 64 64" fill="none">
+                        <path d="M27.5 4H36.5L38.4 10.8C40.4 11.4 42.3 12.2 44 13.3L50.4 9.8L56.8 16.2L53.3 22.6C54.4 24.3 55.2 26.2 55.8 28.2L62.5 30V39L55.8 40.8C55.2 42.8 54.4 44.7 53.3 46.4L56.8 52.8L50.4 59.2L44 55.7C42.3 56.8 40.4 57.6 38.4 58.2L36.5 64H27.5L25.6 58.2C23.6 57.6 21.7 56.8 20 55.7L13.6 59.2L7.2 52.8L10.7 46.4C9.6 44.7 8.8 42.8 8.2 40.8L1.5 39V30L8.2 28.2C8.8 26.2 9.6 24.3 10.7 22.6L7.2 16.2L13.6 9.8L20 13.3C21.7 12.2 23.6 11.4 25.6 10.8L27.5 4Z" fill="url(#gearChrome)" stroke="#2b3a4a" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="32" cy="34" r="16" fill="url(#gearInnerRim)" stroke="#ffffff" stroke-width="1.2"/>
+                        <circle cx="32" cy="34" r="11.5" fill="url(#gearAquaCore)" stroke="#1b3a59" stroke-width="1.5"/>
+                        <ellipse cx="29" cy="29" rx="5.5" ry="3" transform="rotate(-20 29 29)" fill="rgba(255,255,255,0.75)"/>
+                    </svg>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <div class="content-grid">
+                
+                <div class="sidebar">
+                    
+                    <div class="widget profile-widget" onclick="openSettings()" title="Click to customize profile, wallpaper & Aero glass blur">
+                        <div class="avatar-frame" id="avatar-frame">
+                            <div class="avatar-inner-mat">
+                                <div class="avatar-img" id="display-avatar"></div>
+                            </div>
+                        </div>
+                        <div style="overflow: hidden;">
+                            <h4 id="display-username" style="color: #003355; text-shadow: 0 1px 1px rgba(255,255,255,0.85); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">xX_AeroKid_Xx</h4>
+                            <p style="font-size: 12px; color: #1b3a52; font-weight: 600; margin-top: 2px;">
+                                <span class="status-dot" id="display-status-dot"></span>
+                                <span id="display-status-text">Available</span>
+                            </p>
+                            <p id="display-bio" style="font-size: 11px; color: #004d80; font-weight: 600; margin-top: 4px; font-style: italic; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                "Feeling bubbly today! 🫧🐠"
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="widget weather-widget">
+                        <div>
+                            <h2 style="font-size: 24px; font-weight: 300;">72°F</h2>
+                            <p style="font-size: 12px; font-weight: 600;">Metro City</p>
+                            <p style="font-size: 11px; opacity: 0.95;">Clear & Breezy</p>
+                        </div>
+                        <div class="weather-icon">⛅</div>
+                    </div>
+
+                    <div class="media-player">
+                        
+                        <form class="mp-search-box" onsubmit="searchMusic(event)">
+                            <input type="text" id="mp-query" class="mp-search-input" placeholder="Search song or artist...">
+                            <button type="submit" class="mp-search-btn" title="Search Song">🔍</button>
+                        </form>
+
+                        <div class="mp-screen">
+                            <div class="mp-title-row">
+                                <div class="mp-marquee-wrap">
+                                    <span class="mp-marquee-text" id="mp-track-title">LOADING FRUTIGER AERO PLAYLIST...</span>
+                                </div>
+                            </div>
+
+                            <div class="mp-progress-bg" onclick="seekAudio(event)" title="Click to seek">
+                                <div class="mp-progress-fill" id="mp-progress-fill"></div>
+                            </div>
+
+                            <div class="mp-eq-row">
+                                <span id="mp-eq-bars">ılılıll|̲̅̅●̲̅̅|̲̅̅=̲̅̅|̲̅̅●̲̅̅|llılılı</span>
+                                <span id="mp-time" style="color: #00ffcc;">00:00 / 00:00</span>
+                            </div>
+                        </div>
+
+                        <div class="mp-song-list-container">
+                            <div class="mp-list-header" id="mp-list-header">SONG LIST (CLICK TO PLAY):</div>
+                            <div id="mp-results-list"></div>
+                        </div>
+
+                        <div class="mp-controls">
+                            <div class="mp-btn" onclick="prevTrack()" title="Previous Track">⏮</div>
+                            <div class="mp-btn play" id="mp-play-btn" onclick="togglePlay()" title="Play / Pause">▶</div>
+                            <div class="mp-btn" onclick="nextTrack()" title="Next Track">⏭</div>
+                        </div>
+
+                        <audio id="aero-audio"></audio>
+                    </div>
+
+                </div>
+
+                <div class="main-area">
+                    
+                    <!-- ==================== TAB 1: HOME ==================== -->
+                    <div id="tab-home" class="tab-pane active">
+                        <form class="search-container" onsubmit="handleSearch(event)">
+                            <input type="text" id="search-input" class="search-input" placeholder="Search the World Wide Web...">
+                            <button type="submit" class="search-btn">Search</button>
+                        </form>
+
+                        <div class="hero-banner">
+                            <div class="hero-text">
+                                <h2>Welcome to the Future</h2>
+                                <p style="font-size: 13px;">Where technology meets nature in harmony.</p>
+                            </div>
+                        </div>
+
+                        <div class="quick-launch-header">
+                            <h4 class="quick-launch-title">Quick Launch</h4>
+                            <button class="add-shortcut-pill" onclick="openShortcutModal()">
+                                <span>＋</span> Add Quick Launch
+                            </button>
+                        </div>
+
+                        <div class="links-grid" id="quick-launch-grid">
+                            
+                            <a href="https://youtube.com" target="_blank" class="quick-link">
+                                <div class="skeuo-icon yt-skeuo">
+                                    <svg viewBox="0 0 64 64" fill="none">
+                                        <rect x="3" y="5" width="58" height="54" rx="11" fill="url(#tvWood)" stroke="#8c5830" stroke-width="1.2"/>
+                                        <rect x="6" y="9" width="39" height="39" rx="7" fill="url(#chromeRim)" stroke="#241307" stroke-width="1"/>
+                                        <rect x="8.5" y="11.5" width="34" height="34" rx="5.5" fill="url(#crtScreen)" stroke="#111" stroke-width="1"/>
+                                        <rect x="24" y="21" width="16.5" height="11" rx="3" fill="url(#ytRedPill)" stroke="#ffcccc" stroke-width="0.6"/>
+                                        <text x="10.5" y="29.5" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="7.5" letter-spacing="-0.4">You</text>
+                                        <text x="25.5" y="29.2" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="6.8" letter-spacing="-0.3">Tube</text>
+                                        <path d="M23 35L29 38.5L23 42V35Z" fill="rgba(255,255,255,0.75)"/>
+                                        <rect x="47.5" y="10" width="11" height="37" rx="3" fill="#2b1708" stroke="#6e4526" stroke-width="0.8"/>
+                                        <circle cx="53" cy="17" r="4" fill="url(#knobGrad)" stroke="#1a0d04" stroke-width="0.8"/>
+                                        <line x1="53" y1="13.5" x2="53" y2="17" stroke="#333" stroke-width="1.2"/>
+                                        <circle cx="53" cy="27" r="4" fill="url(#knobGrad)" stroke="#1a0d04" stroke-width="0.8"/>
+                                        <line x1="53" y1="27" x2="56" y2="27" stroke="#333" stroke-width="1.2"/>
+                                        <line x1="49.5" y1="35" x2="56.5" y2="35" stroke="#0f0702" stroke-width="1.3" stroke-linecap="round"/>
+                                        <line x1="49.5" y1="38" x2="56.5" y2="38" stroke="#0f0702" stroke-width="1.3" stroke-linecap="round"/>
+                                        <line x1="49.5" y1="41" x2="56.5" y2="41" stroke="#0f0702" stroke-width="1.3" stroke-linecap="round"/>
+                                        <line x1="49.5" y1="44" x2="56.5" y2="44" stroke="#0f0702" stroke-width="1.3" stroke-linecap="round"/>
+                                        <rect x="10" y="51" width="44" height="3.5" rx="1.5" fill="#1c0e04"/>
+                                        <defs>
+                                            <linearGradient id="tvWood" x1="32" y1="5" x2="32" y2="59" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#87562f"/>
+                                                <stop offset="50%" stop-color="#593518"/>
+                                                <stop offset="100%" stop-color="#301a0a"/>
+                                            </linearGradient>
+                                            <linearGradient id="chromeRim" x1="25" y1="9" x2="25" y2="48" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#e6e6e6"/>
+                                                <stop offset="50%" stop-color="#8c8c8c"/>
+                                                <stop offset="100%" stop-color="#404040"/>
+                                            </linearGradient>
+                                            <radialGradient id="crtScreen" cx="40%" cy="35%" r="65%">
+                                                <stop offset="0%" stop-color="#4a4a4a"/>
+                                                <stop offset="55%" stop-color="#222222"/>
+                                                <stop offset="100%" stop-color="#0a0a0a"/>
+                                            </radialGradient>
+                                            <linearGradient id="ytRedPill" x1="32" y1="21" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#ff4d4d"/>
+                                                <stop offset="45%" stop-color="#cc0000"/>
+                                                <stop offset="100%" stop-color="#7a0000"/>
+                                            </linearGradient>
+                                            <linearGradient id="knobGrad" x1="53" y1="13" x2="53" y2="21" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="100%" stop-color="#888888"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span>YouTube</span>
+                            </a>
+
+                            <a href="https://wikipedia.org" target="_blank" class="quick-link">
+                                <div class="skeuo-icon wiki-skeuo">
+                                    <svg viewBox="0 0 64 64" fill="none">
+                                        <ellipse cx="32" cy="54" rx="19" ry="4" fill="rgba(0,0,0,0.35)"/>
+                                        <circle cx="32" cy="33" r="22" fill="url(#wikiPuzzleSphere)" stroke="#5c574f" stroke-width="1.2"/>
+                                        <path d="M23 12.5 C26 11, 31 11, 35 13 L34 18 L24 18 Z" fill="#3a3630" opacity="0.55"/>
+                                        <ellipse cx="32" cy="33" rx="11" ry="22" stroke="#666057" stroke-width="1.1"/>
+                                        <path d="M10.5 27 C20 29, 44 29, 53.5 27" stroke="#666057" stroke-width="1.1"/>
+                                        <path d="M11 39 C20 41, 44 41, 53 39" stroke="#666057" stroke-width="1.1"/>
+                                        <circle cx="21" cy="28" r="2.2" fill="#d8d4cb" stroke="#666057" stroke-width="0.9"/>
+                                        <circle cx="43" cy="28" r="2.2" fill="#b8b2a6" stroke="#666057" stroke-width="0.9"/>
+                                        <circle cx="32" cy="40" r="2.2" fill="#cac4b8" stroke="#666057" stroke-width="0.9"/>
+                                        <text x="16" y="25" fill="#2b2925" font-family="Georgia, serif" font-weight="bold" font-size="8">वि</text>
+                                        <text x="29" y="25" fill="#1a1815" font-family="Georgia, serif" font-weight="bold" font-size="9.5">W</text>
+                                        <text x="43" y="25" fill="#2b2925" font-family="Georgia, serif" font-weight="bold" font-size="8">Ω</text>
+                                        <text x="15" y="36" fill="#222" font-family="Georgia, serif" font-weight="bold" font-size="8">文</text>
+                                        <text x="27" y="37" fill="#111" font-family="Georgia, serif" font-weight="bold" font-size="12">W</text>
+                                        <text x="44" y="36" fill="#222" font-family="Georgia, serif" font-weight="bold" font-size="8.5">И</text>
+                                        <text x="29" y="48" fill="#333" font-family="Georgia, serif" font-style="italic" font-size="8">א</text>
+                                        <defs>
+                                            <radialGradient id="wikiPuzzleSphere" cx="35%" cy="28%" r="70%">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="45%" stop-color="#dcd7ce"/>
+                                                <stop offset="80%" stop-color="#9e988e"/>
+                                                <stop offset="100%" stop-color="#59544c"/>
+                                            </radialGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span>Encyclopedia</span>
+                            </a>
+
+                            <a href="https://spotify.com" target="_blank" class="quick-link">
+                                <div class="skeuo-icon music-skeuo">
+                                    <svg viewBox="0 0 64 64" fill="none">
+                                        <circle cx="32" cy="33" r="24" fill="url(#spotifyOrb)" stroke="#ffffff" stroke-width="1.4"/>
+                                        <path d="M16 25.5 C27 21.5, 41 23, 49.5 28.5" stroke="#1f4200" stroke-width="5.2" stroke-linecap="round"/>
+                                        <path d="M19 34.5 C28 31.5, 39 32.5, 46 37" stroke="#1f4200" stroke-width="4.4" stroke-linecap="round"/>
+                                        <path d="M22 43 C29 40.5, 37 41.5, 42.5 45" stroke="#1f4200" stroke-width="3.8" stroke-linecap="round"/>
+                                        <path d="M16 24 C27 20, 41 21.5, 49.5 27" stroke="url(#waveWhite)" stroke-width="4.8" stroke-linecap="round"/>
+                                        <path d="M19 33 C28 30, 39 31, 46 35.5" stroke="url(#waveWhite)" stroke-width="4" stroke-linecap="round"/>
+                                        <path d="M22 41.5 C29 39, 37 40, 42.5 43.5" stroke="url(#waveWhite)" stroke-width="3.4" stroke-linecap="round"/>
+                                        <defs>
+                                            <radialGradient id="spotifyOrb" cx="35%" cy="22%" r="75%">
+                                                <stop offset="0%" stop-color="#d4ff59"/>
+                                                <stop offset="50%" stop-color="#7ED321"/>
+                                                <stop offset="85%" stop-color="#417505"/>
+                                                <stop offset="100%" stop-color="#1e3b00"/>
+                                            </radialGradient>
+                                            <linearGradient id="waveWhite" x1="32" y1="20" x2="32" y2="45" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="100%" stop-color="#d9f7be"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span>Music Hub</span>
+                            </a>
+
+                            <a href="https://reddit.com" target="_blank" class="quick-link">
+                                <div class="skeuo-icon forum-skeuo">
+                                    <svg viewBox="0 0 64 64" fill="none">
+                                        <path d="M32 23 L37 11 L46 13" stroke="#1a3b5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M32 22 L37 10 L46 12" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="48" cy="12.5" r="4.5" fill="url(#snooHeadGrad)" stroke="#204060" stroke-width="1.2"/>
+                                        <circle cx="13" cy="35" r="6" fill="url(#snooHeadGrad)" stroke="#204060" stroke-width="1.4"/>
+                                        <circle cx="51" cy="35" r="6" fill="url(#snooHeadGrad)" stroke="#204060" stroke-width="1.4"/>
+                                        <ellipse cx="32" cy="37" rx="19.5" ry="14.5" fill="url(#snooHeadGrad)" stroke="#204060" stroke-width="1.5"/>
+                                        <circle cx="24" cy="35" r="4.2" fill="url(#snooEyeGrad)" stroke="#801500" stroke-width="0.9"/>
+                                        <circle cx="22.8" cy="33.6" r="1.3" fill="#ffffff"/>
+                                        <circle cx="40" cy="35" r="4.2" fill="url(#snooEyeGrad)" stroke="#801500" stroke-width="0.9"/>
+                                        <circle cx="38.8" cy="33.6" r="1.3" fill="#ffffff"/>
+                                        <path d="M23 43.5 C27 47.5, 37 47.5, 41 43.5" stroke="#1f3b57" stroke-width="2.4" stroke-linecap="round"/>
+                                        <defs>
+                                            <radialGradient id="snooHeadGrad" cx="38%" cy="28%" r="70%">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="60%" stop-color="#e6f2ff"/>
+                                                <stop offset="100%" stop-color="#99b8d6"/>
+                                            </radialGradient>
+                                            <radialGradient id="snooEyeGrad" cx="35%" cy="30%" r="70%">
+                                                <stop offset="0%" stop-color="#ff8533"/>
+                                                <stop offset="55%" stop-color="#ff4500"/>
+                                                <stop offset="100%" stop-color="#991f00"/>
+                                            </radialGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <span>Forums</span>
+                            </a>
+
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 2: MY ECO-BLOG ==================== -->
+                    <div id="tab-blog" class="tab-pane">
+                        <div class="page-banner">
+                            <div>
+                                <h3 style="font-size: 17px;">🌱 My Eco-Blog // Web 2.0 Journal</h3>
+                                <p style="font-size: 11.5px; opacity: 0.92;">Sharing thoughts on clean energy, glass UI & ocean conservation</p>
+                            </div>
+                        </div>
+
+                        <div class="aero-glass-card">
+                            <div style="font-size: 12px; font-weight: 700; color: #00385c; margin-bottom: 6px;">✍️ Write a New Blog Entry</div>
+                            <div class="form-row-2col" style="margin-bottom: 6px;">
+                                <input type="text" id="blog-title-input" class="aero-input" placeholder="Post Title (e.g. Solar Cities of 2025)...">
+                                <select id="blog-mood-input" class="aero-select">
+                                    <option value="🫧 Feeling Bubbly">🫧 Mood: Feeling Bubbly</option>
+                                    <option value="🌿 Eco-Optimistic">🌿 Mood: Eco-Optimistic</option>
+                                    <option value="🐬 Ocean Dreaming">🐬 Mood: Ocean Dreaming</option>
+                                    <option value="💿 Listening to Owl City">💿 Mood: Listening to Owl City</option>
+                                </select>
+                            </div>
+                            <textarea id="blog-body-input" class="aero-textarea" placeholder="Write your journal entry here..."></textarea>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+                                <button class="add-shortcut-pill" onclick="publishBlogPost()">Publish Entry</button>
+                            </div>
+                        </div>
+
+                        <div id="blog-posts-list" style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px;"></div>
+                    </div>
+
+                    <!-- ==================== TAB 3: PHOTO GALLERY ==================== -->
+                    <div id="tab-gallery" class="tab-pane">
+                        <div class="page-banner">
+                            <div>
+                                <h3 style="font-size: 17px;">📷 Aero Photo Gallery // High-Def Nature</h3>
+                                <p style="font-size: 11.5px; opacity: 0.92;">Click any photo to view full screen or set as your desktop wallpaper</p>
+                            </div>
+                            <label class="add-shortcut-pill" style="cursor: pointer;">
+                                <span>＋</span> Upload Photo
+                                <input type="file" accept="image/*" style="display:none;" onchange="handleGalleryUpload(event)">
+                            </label>
+                        </div>
+
+                        <div class="gallery-grid" id="gallery-grid"></div>
+                    </div>
+
+                    <!-- ==================== TAB 4: DOWNLOADS ==================== -->
+                    <div id="tab-downloads" class="tab-pane">
+                        <div class="page-banner">
+                            <div>
+                                <h3 style="font-size: 17px;">💿 AeroSpace Download Center</h3>
+                                <p style="font-size: 11.5px; opacity: 0.92;"> Skins, high-res wallpapers, cursors & sound packs (100% Virus Free)</p>
+                            </div>
+                        </div>
+
+                        <div id="downloads-list" style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px;"></div>
+                    </div>
+
+                    <!-- ==================== TAB 5: GUESTBOOK ==================== -->
+                    <div id="tab-guestbook" class="tab-pane">
+                        <div class="page-banner">
+                            <div>
+                                <h3 style="font-size: 17px;">📖 Visitor Guestbook // Leave a Footprint!</h3>
+                                <p style="font-size: 11.5px; opacity: 0.92;">Sign my portal guestbook and let me know you stopped by</p>
+                            </div>
+                        </div>
+
+                        <div class="aero-glass-card">
+                            <div class="form-row-2col" style="margin-bottom: 6px;">
+                                <input type="text" id="gb-name-input" class="aero-input" maxlength="24" placeholder="Your Nickname (e.g. ~*AquaAngel*~)...">
+                                <select id="gb-badge-input" class="aero-select">
+                                    <option value="🐠 Clownfish Buddy">🐠 Clownfish Buddy</option>
+                                    <option value="🌐 Web Surfer">🌐 Web Surfer</option>
+                                    <option value="🍀 Eco Warrior">🍀 Eco Warrior</option>
+                                    <option value="💎 Aero Enthusiast">💎 Aero Enthusiast</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="gb-msg-input" class="aero-input" style="flex: 1;" maxlength="140" placeholder="Write a message for the guestbook...">
+                                <button class="add-shortcut-pill" onclick="signGuestbook()">Sign Guestbook</button>
+                            </div>
+                        </div>
+
+                        <div id="guestbook-entries-list" style="display: flex; flex-direction: column; gap: 9px; padding-bottom: 8px;"></div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- PHOTO GALLERY LIGHTBOX MODAL -->
+    <div class="modal-overlay" id="lightbox-modal" onclick="closeLightbox()">
+        <div class="aero-window lightbox-window" onclick="event.stopPropagation()">
+            <div class="title-bar">
+                <div class="window-title" id="lightbox-title">
+                    <span>🖼️</span> Windows Photo Viewer
+                </div>
+                <div class="window-controls">
+                    <div class="win-btn close" onclick="closeLightbox()">✕</div>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="settings-content" style="align-items: center;">
+                    <img id="lightbox-img" src="" alt="Preview" style="width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 6px 20px rgba(0,0,0,0.35);">
+                    <div class="modal-footer" style="width: 100%;">
+                        <button class="btn-cancel" onclick="closeLightbox()">Close</button>
+                        <button class="search-btn" id="lightbox-set-wp-btn">Set as Desktop Wallpaper</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD CUSTOM QUICK LAUNCH MODAL -->
+    <div class="modal-overlay" id="shortcut-modal">
+        <div class="aero-window shortcut-window">
+            <div class="title-bar">
+                <div class="window-title">
+                    <span>➕</span> Add New Quick Launch Shortcut
+                </div>
+                <div class="window-controls">
+                    <div class="win-btn close" onclick="closeShortcutModal()">✕</div>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="settings-content">
+                    
+                    <div class="shortcut-preview-box">
+                        <div class="skeuo-icon custom-skeuo" id="preview-skeuo-box">
+                            <img id="shortcut-icon-preview" class="custom-favicon" src="https://www.google.com/s2/favicons?domain=example.com&sz=128" alt="Icon">
+                        </div>
+                        <div style="overflow: hidden;">
+                            <div style="font-size: 11px; color: #004d73; font-weight: 700;">LIVE SKEUOMORPHIC PREVIEW</div>
+                            <div id="shortcut-title-preview" style="font-size: 14px; font-weight: 700; color: #002b47; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">My Website</div>
+                            <div style="font-size: 11px; color: #2b5577;">Automatically fetches site icon</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website Name:</label>
+                        <input type="text" id="shortcut-name-input" class="aero-input" maxlength="20" placeholder="e.g. Discord, GitHub, Roblox..." oninput="updateShortcutPreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website URL:</label>
+                        <input type="text" id="shortcut-url-input" class="aero-input" placeholder="e.g. discord.com or https://github.com" oninput="updateShortcutPreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Custom Icon URL or Upload (Optional - leave blank for auto site icon):</label>
+                        <div class="avatar-picker-row">
+                            <input type="text" id="shortcut-icon-input" class="aero-input" style="flex: 1;" placeholder="Auto-fetched from website URL..." oninput="updateShortcutPreview()">
+                            <label class="upload-btn">
+                                📁 Icon...
+                                <input type="file" id="shortcut-file-upload" accept="image/*" style="display: none;" onchange="handleShortcutIconUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn-cancel" onclick="closeShortcutModal()">Cancel</button>
+                        <button class="search-btn" onclick="saveNewShortcut()">Add to Quick Launch</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="aero-window settings-window">
+            <div class="title-bar">
+                <div class="window-title">
+                    <svg class="skeuo-gear-svg" style="width: 17px; height: 17px;" viewBox="0 0 64 64" fill="none">
+                        <path d="M27.5 4H36.5L38.4 10.8C40.4 11.4 42.3 12.2 44 13.3L50.4 9.8L56.8 16.2L53.3 22.6C54.4 24.3 55.2 26.2 55.8 28.2L62.5 30V39L55.8 40.8C55.2 42.8 54.4 44.7 53.3 46.4L56.8 52.8L50.4 59.2L44 55.7C42.3 56.8 40.4 57.6 38.4 58.2L36.5 64H27.5L25.6 58.2C23.6 57.6 21.7 56.8 20 55.7L13.6 59.2L7.2 52.8L10.7 46.4C9.6 44.7 8.8 42.8 8.2 40.8L1.5 39V30L8.2 28.2C8.8 26.2 9.6 24.3 10.7 22.6L7.2 16.2L13.6 9.8L20 13.3C21.7 12.2 23.6 11.4 25.6 10.8L27.5 4Z" fill="url(#gearChrome)" stroke="#2b3a4a" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="32" cy="34" r="16" fill="url(#gearInnerRim)" stroke="#ffffff" stroke-width="1.2"/>
+                        <circle cx="32" cy="34" r="11.5" fill="url(#gearAquaCore)" stroke="#1b3a59" stroke-width="1.5"/>
+                        <ellipse cx="29" cy="29" rx="5.5" ry="3" transform="rotate(-20 29 29)" fill="rgba(255,255,255,0.75)"/>
+                    </svg>
+                    <span>Control Panel // Personalization & Aero Glass</span>
+                </div>
+                <div class="window-controls">
+                    <div class="win-btn close" onclick="closeSettings()">✕</div>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="settings-content">
+                    
+                    <div class="settings-section-title">👤 User Profile</div>
+
+                    <div class="form-row-2col">
+                        <div class="form-group">
+                            <label>Display Username:</label>
+                            <input type="text" id="input-username" class="aero-input" maxlength="22" placeholder="Enter your username...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Online Status:</label>
+                            <select id="input-status" class="aero-select">
+                                <option value="Available">🟢 Available</option>
+                                <option value="Busy">🔴 Busy</option>
+                                <option value="Away">🟡 Away</option>
+                                <option value="Appear Offline">⚪ Appear Offline</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Personal Status Quote:</label>
+                        <input type="text" id="input-bio" class="aero-input" maxlength="40" placeholder="What's on your mind?">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Profile Avatar (Presets, Upload, or URL):</label>
+                        <div class="avatar-picker-row">
+                            <div class="preset-avatars">
+                                <div class="preset-thumb" onclick="selectPreset('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80', this)" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80')" title="Default"></div>
+                                <div class="preset-thumb" onclick="selectPreset('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=200&auto=format&fit=crop&q=80', this)" style="background-image: url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=200&auto=format&fit=crop&q=80')" title="Tropical Clownfish"></div>
+                                <div class="preset-thumb" onclick="selectPreset('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&auto=format&fit=crop&q=80', this)" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&auto=format&fit=crop&q=80')" title="Aqua Beach"></div>
+                                <div class="preset-thumb" onclick="selectPreset('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=80', this)" style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=200&auto=format&fit=crop&q=80')" title="Water Droplets"></div>
+                            </div>
+                            <label class="upload-btn">
+                                📁 Browse PC...
+                                <input type="file" id="file-upload" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+                            </label>
+                        </div>
+                        <input type="text" id="input-avatar-url" class="aero-input" style="margin-top: 4px;" placeholder="https://example.com/my-avatar.png">
+                    </div>
+
+                    <div class="settings-section-title">🖼️ Desktop Wallpaper</div>
+
+                    <div class="form-group">
+                        <label>Choose Aero Wallpaper or Upload Custom Background:</label>
+                        <div class="avatar-picker-row">
+                            <div class="preset-avatars">
+                                <div class="wallpaper-thumb" onclick="selectWallpaperPreset('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2532&auto=format&fit=crop', this)" style="background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=400&auto=format&fit=crop')" title="Aero Bliss Meadow"></div>
+                                <div class="wallpaper-thumb" onclick="selectWallpaperPreset('https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=2070&auto=format&fit=crop', this)" style="background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=400&auto=format&fit=crop')" title="Coral Reef Aqua"></div>
+                                <div class="wallpaper-thumb" onclick="selectWallpaperPreset('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop', this)" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=400&auto=format&fit=crop')" title="Tropical Lagoon"></div>
+                                <div class="wallpaper-thumb" onclick="selectWallpaperPreset('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?q=80&w=2000&auto=format&fit=crop', this)" style="background-image: url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?q=80&w=400&auto=format&fit=crop')" title="Eco Dew Leaves"></div>
+                            </div>
+                            <label class="upload-btn">
+                                📁 Upload BG...
+                                <input type="file" id="wallpaper-upload" accept="image/*" style="display: none;" onchange="handleWallpaperUpload(event)">
+                            </label>
+                        </div>
+                        <input type="text" id="input-wallpaper-url" class="aero-input" style="margin-top: 4px;" placeholder="https://example.com/my-wallpaper.jpg">
+                    </div>
+
+                    <div class="settings-section-title">💎 Aero Glass Blur & Effects</div>
+
+                    <div class="blur-slider-box">
+                        <div class="blur-slider-header">
+                            <span>🪟 Aero Glass Blur Intensity:</span>
+                            <span class="blur-badge" id="blur-value-label">8px (Balanced Aero)</span>
+                        </div>
+                        <div class="blur-slider-row">
+                            <span style="font-size: 10.5px; font-weight: 700; color: #004470;">Clear (0px)</span>
+                            <input type="range" id="input-aero-blur" class="aero-range" min="0" max="28" step="1" value="8" oninput="previewAeroBlur(this.value)">
+                            <span style="font-size: 10.5px; font-weight: 700; color: #004470;">Frosted (28px)</span>
+                        </div>
+                    </div>
+
+                    <div class="effects-toggle-row">
+                        <label class="aero-checkbox-card">
+                            <input type="checkbox" id="input-water-touch" checked>
+                            <span>💧 Samsung S3 Water Touch</span>
+                        </label>
+                        <label class="aero-checkbox-card">
+                            <input type="checkbox" id="input-bubbles" checked>
+                            <span>🫧 Rising Aero Bubbles</span>
+                        </label>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+                        <button class="search-btn" onclick="saveSettings()">Apply & Save</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==============================================================
+           PROFILE, WALLPAPER, AERO BLUR, EFFECTS & PORTAL DATA STATE
+           ============================================================== */
+        const defaultBlogPosts = [
+            {
+                id: 1,
+                title: "Why Solar Glass & Eco-Cities Are the Future 🌱",
+                date: "October 24, 2008",
+                mood: "🌿 Eco-Optimistic",
+                body: "Imagine skyscrapers wrapped in crystal-clear photovoltaic glass, surrounded by vertical hanging gardens and wind turbines that look like sculptures. Technology and nature don't have to fight—they can blend in pure harmony!",
+                kudos: 24
+            },
+            {
+                id: 2,
+                title: "Just enabled Aero Glass on my new setup!! 🫧",
+                date: "October 19, 2008",
+                mood: "🫧 Feeling Bubbly",
+                body: "Finally upgraded my graphics card so I can run full translucent window borders with zero lag while listening to Takeshi Abo - Lease on Windows Media Player 11. Drop a comment in my Guestbook if you're online!",
+                kudos: 41
+            }
+        ];
+
+        const defaultGalleryPhotos = [
+            {
+                title: "Aero Bliss Meadow",
+                url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1600&auto=format&fit=crop"
+            },
+            {
+                title: "Coral Reef Sanctuary",
+                url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=1600&auto=format&fit=crop"
+            },
+            {
+                title: "Tropical Aqua Lagoon",
+                url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600&auto=format&fit=crop"
+            },
+            {
+                title: "Morning Dew Leaf",
+                url: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?q=80&w=1600&auto=format&fit=crop"
+            },
+            {
+                title: "Clownfish Oasis",
+                url: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?q=80&w=1600&auto=format&fit=crop"
+            },
+            {
+                title: "Crystal Ocean Waves",
+                url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?q=80&w=1600&auto=format&fit=crop"
+            }
+        ];
+
+        const defaultGuestbookEntries = [
+            {
+                name: "~*CrystalDolphin94*~",
+                badge: "🐠 Clownfish Buddy",
+                time: "2 hours ago",
+                msg: "OMG your portal looks so refreshing!! Love the translucent glass and the Lease track playing 💖🫧"
+            },
+            {
+                name: "Vista_Architect",
+                badge: "💎 Aero Enthusiast",
+                time: "Yesterday",
+                msg: "10/10 Frutiger Aero vibes. The Samsung S3 water ripple when clicking around is super nostalgic!"
+            }
+        ];
+
+        const aeroDownloadsCatalog = [
+            {
+                id: "dl-1",
+                name: "Aero Glass Cursors Pack v2.4.zip",
+                desc: " Glossy aqua & lime animated pointers for Windows",
+                size: "1.8 MB",
+                color: "custom-skeuo"
+            },
+            {
+                id: "dl-2",
+                name: "Frutiger Eco Wallpaper Megapack HD.rar",
+                desc: "25 high-res aurora skies, water droplets & coral reefs",
+                size: "18.4 MB",
+                color: "music-skeuo"
+            },
+            {
+                id: "dl-3",
+                name: "Samsung Galaxy S3 Nature UX Soundpack.zip",
+                desc: "Original water droplet touch sounds & whistle notifications",
+                size: "4.2 MB",
+                color: "forum-skeuo"
+            },
+            {
+                id: "dl-4",
+                name: "Windows Media Player 11 Aqua Skin.wmz",
+                desc: "Translucent cyan equalizer & compact mini-mode skin",
+                size: "940 KB",
+                color: "wiki-skeuo"
+            }
+        ];
+
+        const defaultProfile = {
+            username: "xX_AeroKid_Xx",
+            bio: '"Feeling bubbly today! 🫧🐠"',
+            status: "Available",
+            avatar: "avatars/portalicious-flower.png",
+            wallpaper: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2532&auto=format&fit=crop",
+            aeroBlur: 8,
+            waterTouch: true,
+            bubblesEnabled: true,
+            customShortcuts: [],
+            blogPosts: defaultBlogPosts,
+            galleryPhotos: defaultGalleryPhotos,
+            guestbook: defaultGuestbookEntries
+        };
+
+        let currentProfile = { ...defaultProfile };
+        let uploadedShortcutIconData = "";
+
+        /* ==============================================================
+           NAVIGATION TABS CONTROLLER
+           ============================================================== */
+        function switchTab(tabName, clickedBtn) {
+            document.querySelectorAll(".navbar .nav-btn[data-tab]").forEach(btn => {
+                btn.classList.remove("active");
+            });
+            if (clickedBtn) {
+                clickedBtn.classList.add("active");
+            }
+
+            document.querySelectorAll(".tab-pane").forEach(pane => {
+                pane.classList.remove("active");
+            });
+
+            const target = document.getElementById("tab-" + tabName);
+            if (target) {
+                target.classList.add("active");
+            }
+        }
+
+        /* ==============================================================
+           ECO-BLOG CONTROLLER
+           ============================================================== */
+        function renderBlogPosts() {
+            const container = document.getElementById("blog-posts-list");
+            container.innerHTML = "";
+            const posts = Array.isArray(currentProfile.blogPosts) && currentProfile.blogPosts.length
+                ? currentProfile.blogPosts
+                : defaultBlogPosts;
+
+            posts.forEach((post, idx) => {
+                const card = document.createElement("div");
+                card.className = "aero-glass-card blog-post-card";
+                card.innerHTML = `
+                    <div class="blog-meta">
+                        <span>📅 ${post.date}</span>
+                        <span class="blog-mood-pill">${post.mood}</span>
+                    </div>
+                    <h4 style="color: #003355; font-size: 14.5px; text-shadow: 0 1px 0 rgba(255,255,255,0.8);">${post.title}</h4>
+                    <p class="blog-body-text">${post.body}</p>
+                    <div class="blog-actions">
+                        <button class="aero-mini-btn" onclick="giveBlogKudos(${idx})">🫧 Send Kudos (${post.kudos || 0})</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function publishBlogPost() {
+            const titleEl = document.getElementById("blog-title-input");
+            const moodEl = document.getElementById("blog-mood-input");
+            const bodyEl = document.getElementById("blog-body-input");
+
+            const title = titleEl.value.trim();
+            const body = bodyEl.value.trim();
+            if (!title || !body) return;
+
+            if (!Array.isArray(currentProfile.blogPosts)) {
+                currentProfile.blogPosts = [...defaultBlogPosts];
+            }
+
+            const nowStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+            currentProfile.blogPosts.unshift({
+                id: Date.now(),
+                title,
+                date: nowStr,
+                mood: moodEl.value,
+                body,
+                kudos: 1
+            });
+
+            titleEl.value = "";
+            bodyEl.value = "";
+            persistProfile();
+            renderBlogPosts();
+        }
+
+        function giveBlogKudos(index) {
+            if (!Array.isArray(currentProfile.blogPosts)) return;
+            currentProfile.blogPosts[index].kudos = (currentProfile.blogPosts[index].kudos || 0) + 1;
+            persistProfile();
+            renderBlogPosts();
+        }
+
+        /* ==============================================================
+           PHOTO GALLERY & LIGHTBOX CONTROLLER
+           ============================================================== */
+        function renderGallery() {
+            const grid = document.getElementById("gallery-grid");
+            grid.innerHTML = "";
+            const photos = Array.isArray(currentProfile.galleryPhotos) && currentProfile.galleryPhotos.length
+                ? currentProfile.galleryPhotos
+                : defaultGalleryPhotos;
+
+            photos.forEach((photo) => {
+                const item = document.createElement("div");
+                item.className = "gallery-item";
+
+                const thumb = document.createElement("div");
+                thumb.className = "gallery-thumb";
+                thumb.style.backgroundImage = `url('${photo.url}')`;
+                thumb.title = "Click to enlarge";
+                thumb.onclick = () => openLightbox(photo.title, photo.url);
+
+                const bar = document.createElement("div");
+                bar.className = "gallery-caption-bar";
+                bar.innerHTML = `
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${photo.title}</span>
+                    <button class="aero-mini-btn" style="padding: 2px 7px; font-size: 10px;" title="Set as Desktop Wallpaper">Set BG</button>
+                `;
+                bar.querySelector("button").onclick = () => applyWallpaperFromGallery(photo.url);
+
+                item.appendChild(thumb);
+                item.appendChild(bar);
+                grid.appendChild(item);
+            });
+        }
+
+        function openLightbox(title, url) {
+            document.getElementById("lightbox-title").innerHTML = `<span>🖼️</span> ${title} - Windows Photo Gallery`;
+            document.getElementById("lightbox-img").src = url;
+            document.getElementById("lightbox-set-wp-btn").onclick = () => {
+                applyWallpaperFromGallery(url);
+                closeLightbox();
+            };
+            document.getElementById("lightbox-modal").classList.add("active");
+        }
+
+        function closeLightbox() {
+            document.getElementById("lightbox-modal").classList.remove("active");
+        }
+
+        function applyWallpaperFromGallery(url) {
+            currentProfile.wallpaper = url;
+            document.body.style.backgroundImage = `url('${url}')`;
+            persistProfile();
+        }
+
+        function handleGalleryUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (!Array.isArray(currentProfile.galleryPhotos)) {
+                    currentProfile.galleryPhotos = [...defaultGalleryPhotos];
+                }
+                const cleanName = file.name.replace(/\.[^/.]+$/, "") || "Custom Aero Photo";
+                currentProfile.galleryPhotos.unshift({
+                    title: cleanName.slice(0, 22),
+                    url: e.target.result
+                });
+                persistProfile();
+                renderGallery();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ==============================================================
+           DOWNLOADS CENTER CONTROLLER
+           ============================================================== */
+        function renderDownloads() {
+            const list = document.getElementById("downloads-list");
+            list.innerHTML = "";
+
+            aeroDownloadsCatalog.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "aero-glass-card download-item";
+                row.innerHTML = `
+                    <div class="skeuo-icon ${item.color}" style="width: 48px; height: 48px;">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="21" fill="url(#gearChrome)" stroke="#fff" stroke-width="1.4"/>
+                            <path d="M32 18V38M23 30L32 39L41 30" stroke="#004d80" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 44H43" stroke="#429321" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="color:#003355; font-size:13.5px;">${item.name}</h4>
+                            <span style="font-size:11px; font-weight:700; color:#005580;">${item.size}</span>
+                        </div>
+                        <p style="font-size:11.5px; color:#18405e; margin-top:2px;">${item.desc}</p>
+                        <div class="dl-progress-track" id="track-${item.id}">
+                            <div class="dl-progress-bar" id="bar-${item.id}"></div>
+                        </div>
+                    </div>
+                    <button class="add-shortcut-pill" id="btn-${item.id}" onclick="triggerAeroDownload('${item.id}', '${item.name}')">
+                        ⬇ Download
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function triggerAeroDownload(id, filename) {
+            const btn = document.getElementById("btn-" + id);
+            const track = document.getElementById("track-" + id);
+            const bar = document.getElementById("bar-" + id);
+            if (!btn || btn.disabled) return;
+
+            btn.disabled = true;
+            btn.textContent = "0%";
+            track.style.display = "block";
+            bar.style.width = "0%";
+
+            let pct = 0;
+            const timer = setInterval(() => {
+                pct += Math.floor(Math.random() * 24) + 14;
+                if (pct >= 100) {
+                    pct = 100;
+                    clearInterval(timer);
+                    bar.style.width = "100%";
+                    btn.textContent = "✓ Saved!";
+
+                    const blob = new Blob(
+                        [`AeroSpace Portal Souvenir File\r\nPackage: ${filename}\r\nDownloaded from AeroSpace Personal Portal (2008 Frutiger Aero Edition)`],
+                        { type: "text/plain;charset=utf-8" }
+                    );
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = filename + ".txt";
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = "⬇ Download";
+                    }, 2200);
+                } else {
+                    bar.style.width = pct + "%";
+                    btn.textContent = pct + "%";
+                }
+            }, 140);
+        }
+
+        /* ==============================================================
+           GUESTBOOK CONTROLLER
+           ============================================================== */
+        function renderGuestbook() {
+            const list = document.getElementById("guestbook-entries-list");
+            list.innerHTML = "";
+            const entries = Array.isArray(currentProfile.guestbook) && currentProfile.guestbook.length
+                ? currentProfile.guestbook
+                : defaultGuestbookEntries;
+
+            entries.forEach(entry => {
+                const card = document.createElement("div");
+                card.className = "aero-glass-card";
+                card.style.padding = "10px 14px";
+                card.innerHTML = `
+                    <div class="blog-meta" style="margin-bottom: 4px;">
+                        <span style="color:#003355; font-size:12.5px;">💬 ${entry.name}</span>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <span class="blog-mood-pill">${entry.badge}</span>
+                            <span style="font-size:10.5px; color:#2b5b80;">${entry.time}</span>
+                        </div>
+                    </div>
+                    <p class="blog-body-text" style="font-size:12.5px;">${entry.msg}</p>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function signGuestbook() {
+            const nameEl = document.getElementById("gb-name-input");
+            const badgeEl = document.getElementById("gb-badge-input");
+            const msgEl = document.getElementById("gb-msg-input");
+
+            const name = nameEl.value.trim() || currentProfile.username || "AeroVisitor";
+            const msg = msgEl.value.trim();
+            if (!msg) return;
+
+            if (!Array.isArray(currentProfile.guestbook)) {
+                currentProfile.guestbook = [...defaultGuestbookEntries];
+            }
+
+            currentProfile.guestbook.unshift({
+                name,
+                badge: badgeEl.value,
+                time: "Just now",
+                msg
+            });
+
+            msgEl.value = "";
+            persistProfile();
+            renderGuestbook();
+        }
+
+        /* ==============================================================
+           AERO GLASS BLUR CONTROLLER
+           ============================================================== */
+        function getBlurDescription(px) {
+            const val = Number(px);
+            if (val === 0) return "0px (Crystal Clear)";
+            if (val <= 5) return `${val}px (Light Glass)`;
+            if (val <= 12) return `${val}px (Balanced Aero)`;
+            if (val <= 20) return `${val}px (Deep Aero Blur)`;
+            return `${val}px (Frosted Ice)`;
+        }
+
+        function applyAeroBlur(px) {
+            const val = (px !== undefined && px !== null && !isNaN(px)) ? Number(px) : 8;
+            document.documentElement.style.setProperty("--aero-blur", `${val}px`);
+            const label = document.getElementById("blur-value-label");
+            if (label) {
+                label.textContent = getBlurDescription(val);
+            }
+        }
+
+        function previewAeroBlur(val) {
+            applyAeroBlur(val);
+        }
+
+        /* ==============================================================
+           CUSTOM QUICK LAUNCH SHORTCUTS (AUTO-FAVICON + SKEUOMORPHIC)
+           ============================================================== */
+        function normalizeUrl(rawUrl) {
+            let trimmed = (rawUrl || "").trim();
+            if (!trimmed) return "";
+            if (!/^https?:\/\//i.test(trimmed)) {
+                trimmed = "https://" + trimmed;
+            }
+            return trimmed;
+        }
+
+        function extractDomain(urlStr) {
+            try {
+                const parsed = new URL(normalizeUrl(urlStr));
+                return parsed.hostname;
+            } catch (e) {
+                return "example.com";
+            }
+        }
+
+        function getAutoFaviconUrl(urlStr) {
+            const domain = extractDomain(urlStr);
+            return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+        }
+
+        function renderQuickLaunchShortcuts() {
+            const grid = document.getElementById("quick-launch-grid");
+            grid.querySelectorAll(".custom-shortcut-item, .add-card").forEach(el => el.remove());
+
+            const shortcuts = Array.isArray(currentProfile.customShortcuts) ? currentProfile.customShortcuts : [];
+
+            shortcuts.forEach((item, index) => {
+                const a = document.createElement("a");
+                a.href = item.url;
+                a.target = "_blank";
+                a.className = "quick-link custom-shortcut-item";
+
+                const removeBtn = document.createElement("div");
+                removeBtn.className = "remove-shortcut-btn";
+                removeBtn.title = "Remove Shortcut";
+                removeBtn.textContent = "✕";
+                removeBtn.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    removeCustomShortcut(index);
+                };
+
+                const iconWrap = document.createElement("div");
+                iconWrap.className = "skeuo-icon custom-skeuo";
+
+                const img = document.createElement("img");
+                img.className = "custom-favicon";
+                img.src = item.icon || getAutoFaviconUrl(item.url);
+                img.alt = item.title;
+                img.onerror = function() {
+                    const domain = extractDomain(item.url);
+                    const fallback = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+                    if (this.src !== fallback) {
+                        this.src = fallback;
+                    }
+                };
+
+                iconWrap.appendChild(img);
+
+                const label = document.createElement("span");
+                label.textContent = item.title;
+
+                a.appendChild(removeBtn);
+                a.appendChild(iconWrap);
+                a.appendChild(label);
+                grid.appendChild(a);
+            });
+
+            const addTile = document.createElement("div");
+            addTile.className = "quick-link add-card";
+            addTile.onclick = openShortcutModal;
+            addTile.innerHTML = `
+                <div class="skeuo-icon add-skeuo">
+                    <svg viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="22" fill="url(#addOrb)" stroke="#ffffff" stroke-width="1.5"/>
+                        <path d="M32 20V44M20 32H44" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                        <defs>
+                            <radialGradient id="addOrb" cx="35%" cy="25%" r="70%">
+                                <stop offset="0%" stop-color="#eaff99"/>
+                                <stop offset="55%" stop-color="#7ED321"/>
+                                <stop offset="100%" stop-color="#2b5900"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span>Add Shortcut</span>
+            `;
+            grid.appendChild(addTile);
+        }
+
+        function openShortcutModal() {
+            uploadedShortcutIconData = "";
+            document.getElementById("shortcut-name-input").value = "";
+            document.getElementById("shortcut-url-input").value = "";
+            document.getElementById("shortcut-icon-input").value = "";
+            updateShortcutPreview();
+            document.getElementById("shortcut-modal").classList.add("active");
+        }
+
+        function closeShortcutModal() {
+            document.getElementById("shortcut-modal").classList.remove("active");
+        }
+
+        function handleShortcutIconUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedShortcutIconData = e.target.result;
+                document.getElementById("shortcut-icon-input").value = "[Local Icon Uploaded]";
+                updateShortcutPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateShortcutPreview() {
+            const nameVal = document.getElementById("shortcut-name-input").value.trim();
+            const urlVal = document.getElementById("shortcut-url-input").value.trim();
+            const customIconVal = document.getElementById("shortcut-icon-input").value.trim();
+
+            const titlePreview = document.getElementById("shortcut-title-preview");
+            const imgPreview = document.getElementById("shortcut-icon-preview");
+
+            if (nameVal) {
+                titlePreview.textContent = nameVal;
+            } else if (urlVal) {
+                const host = extractDomain(urlVal).replace(/^www\./i, "");
+                const cleanName = host.split(".")[0];
+                titlePreview.textContent = cleanName ? cleanName.charAt(0).toUpperCase() + cleanName.slice(1) : "My Website";
+            } else {
+                titlePreview.textContent = "My Website";
+            }
+
+            if (customIconVal === "[Local Icon Uploaded]" && uploadedShortcutIconData) {
+                imgPreview.src = uploadedShortcutIconData;
+            } else if (customIconVal && customIconVal !== "[Local Icon Uploaded]") {
+                imgPreview.src = customIconVal;
+            } else if (urlVal) {
+                imgPreview.src = getAutoFaviconUrl(urlVal);
+            } else {
+                imgPreview.src = "https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128";
+            }
+        }
+
+        function saveNewShortcut() {
+            let nameVal = document.getElementById("shortcut-name-input").value.trim();
+            const rawUrl = document.getElementById("shortcut-url-input").value.trim();
+            const customIconVal = document.getElementById("shortcut-icon-input").value.trim();
+
+            if (!rawUrl) {
+                document.getElementById("shortcut-url-input").focus();
+                return;
+            }
+
+            const finalUrl = normalizeUrl(rawUrl);
+
+            if (!nameVal) {
+                const host = extractDomain(finalUrl).replace(/^www\./i, "");
+                const base = host.split(".")[0] || "Shortcut";
+                nameVal = base.charAt(0).toUpperCase() + base.slice(1);
+            }
+
+            let finalIcon = "";
+            if (customIconVal === "[Local Icon Uploaded]" && uploadedShortcutIconData) {
+                finalIcon = uploadedShortcutIconData;
+            } else if (customIconVal && customIconVal !== "[Local Icon Uploaded]") {
+                finalIcon = customIconVal;
+            } else {
+                finalIcon = getAutoFaviconUrl(finalUrl);
+            }
+
+            if (!Array.isArray(currentProfile.customShortcuts)) {
+                currentProfile.customShortcuts = [];
+            }
+
+            currentProfile.customShortcuts.push({
+                title: nameVal,
+                url: finalUrl,
+                icon: finalIcon
+            });
+
+            persistProfile();
+            renderQuickLaunchShortcuts();
+            closeShortcutModal();
+        }
+
+        function removeCustomShortcut(index) {
+            if (!Array.isArray(currentProfile.customShortcuts)) return;
+            currentProfile.customShortcuts.splice(index, 1);
+            persistProfile();
+            renderQuickLaunchShortcuts();
+        }
+
+        function persistProfile() {
+            try {
+                localStorage.setItem("aeroProfile", JSON.stringify(currentProfile));
+            } catch (e) {
+                console.warn("Storage quota exceeded, keeping in session.");
+            }
+        }
+
+        /* ==============================================================
+           SMOOTH HARDWARE-ACCELERATED RISING HOMEPAGE BUBBLES
+           ============================================================== */
+        function initAeroBubbles() {
+            const layer = document.getElementById("bubble-layer");
+            layer.innerHTML = "";
+
+            const bubbleSpecs = [
+                { left: "4%",  size: 46, dur: 11, delay: 0,   sway: "28px" },
+                { left: "11%", size: 24, dur: 8.5, delay: 2.2, sway: "-20px" },
+                { left: "19%", size: 62, dur: 14, delay: 1.1, sway: "34px" },
+                { left: "28%", size: 30, dur: 9.5, delay: 4.5, sway: "-24px" },
+                { left: "37%", size: 18, dur: 7.8, delay: 0.7, sway: "18px" },
+                { left: "48%", size: 52, dur: 13, delay: 3.3, sway: "-30px" },
+                { left: "58%", size: 26, dur: 9,  delay: 5.1, sway: "22px" },
+                { left: "67%", size: 40, dur: 11.5, delay: 1.8, sway: "-26px" },
+                { left: "76%", size: 70, dur: 15, delay: 0.4, sway: "36px" },
+                { left: "84%", size: 22, dur: 8.2, delay: 3.9, sway: "-18px" },
+                { left: "91%", size: 48, dur: 12, delay: 2.6, sway: "25px" },
+                { left: "96%", size: 32, dur: 10, delay: 6.0, sway: "-22px" }
+            ];
+
+            const frag = document.createDocumentFragment();
+            bubbleSpecs.forEach(b => {
+                const el = document.createElement("div");
+                el.className = "aero-bubble";
+                el.style.left = b.left;
+                el.style.width = `${b.size}px`;
+                el.style.height = `${b.size}px`;
+                el.style.animationDuration = `${b.dur}s`;
+                el.style.animationDelay = `-${b.delay}s`;
+                el.style.setProperty("--sway", b.sway);
+                frag.appendChild(el);
+            });
+            layer.appendChild(frag);
+        }
+
+        /* ==============================================================
+           LAG-FREE SAMSUNG GALAXY S3 WATER TOUCH EFFECT
+           ============================================================== */
+        let s3AudioCtx = null;
+        let activeRipples = 0;
+        const MAX_ACTIVE_RIPPLES = 5;
+
+        function playS3WaterDropSound() {
+            try {
+                if (!s3AudioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    s3AudioCtx = new AudioContextClass();
+                }
+                if (s3AudioCtx.state === "suspended") {
+                    s3AudioCtx.resume();
+                }
+
+                const now = s3AudioCtx.currentTime;
+
+                const osc1 = s3AudioCtx.createOscillator();
+                const gain1 = s3AudioCtx.createGain();
+                osc1.type = "sine";
+                osc1.frequency.setValueAtTime(390, now);
+                osc1.frequency.exponentialRampToValueAtTime(1180, now + 0.075);
+
+                gain1.gain.setValueAtTime(0.001, now);
+                gain1.gain.linearRampToValueAtTime(0.22, now + 0.012);
+                gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+
+                osc1.connect(gain1);
+                gain1.connect(s3AudioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.1);
+
+                const osc2 = s3AudioCtx.createOscillator();
+                const gain2 = s3AudioCtx.createGain();
+                osc2.type = "sine";
+                osc2.frequency.setValueAtTime(680, now + 0.045);
+                osc2.frequency.exponentialRampToValueAtTime(1690, now + 0.11);
+
+                gain2.gain.setValueAtTime(0.0001, now + 0.045);
+                gain2.gain.linearRampToValueAtTime(0.1, now + 0.055);
+                gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.125);
+
+                osc2.connect(gain2);
+                gain2.connect(s3AudioCtx.destination);
+                osc2.start(now + 0.045);
+                osc2.stop(now + 0.13);
+            } catch (e) {}
+        }
+
+        function spawnS3WaterRipple(x, y) {
+            if (activeRipples >= MAX_ACTIVE_RIPPLES) return;
+            activeRipples++;
+
+            const ripple = document.createElement("div");
+            ripple.className = "s3-water-ripple";
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.innerHTML = '<div class="s3-ring-1"></div><div class="s3-ring-2"></div><div class="s3-ring-3"></div>';
+
+            document.body.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+                activeRipples = Math.max(0, activeRipples - 1);
+            }, 680);
+        }
+
+        window.addEventListener("pointerdown", (e) => {
+            if (!currentProfile.waterTouch) return;
+            spawnS3WaterRipple(e.clientX, e.clientY);
+            playS3WaterDropSound();
+        }, { passive: true });
+
+        /* ==============================================================
+           MEDIA PLAYER & AUDIUS FULL-LENGTH STREAMING API
+           ============================================================== */
+        const audio = document.getElementById("aero-audio");
+        const playBtn = document.getElementById("mp-play-btn");
+        const trackTitle = document.getElementById("mp-track-title");
+        const timeDisplay = document.getElementById("mp-time");
+        const progressFill = document.getElementById("mp-progress-fill");
+        const eqBars = document.getElementById("mp-eq-bars");
+        const resultsList = document.getElementById("mp-results-list");
+        const listHeader = document.getElementById("mp-list-header");
+
+        let playlist = [];
+        let currentTrackIndex = 0;
+        let eqInterval = null;
+
+        const eqFrames = [
+            "ılılıll|̲̅̅●̲̅̅|̲̅̅=̲̅̅|̲̅̅●̲̅̅|llılılı",
+            "llılıll|̲̅̅●̲̅̅|̲̅̅=̲̅̅|̲̅̅●̲̅̅|ılılıll",
+            "l||lıll|̲̅̅●̲̅̅|̲̅̅=̲̅̅|̲̅̅●̲̅̅|ll||lıl",
+            "ılıll|l|̲̅̅●̲̅̅|̲̅̅=̲̅̅|̲̅̅●̲̅̅|l|llılı"
+        ];
+
+        const defaultGenres = ["Electronic", "Ambient"];
+
+        const AUDIUS_API = "https://api.audius.co/v1";
+        const AUDIUS_APP = "AeroSurf";
+
+        async function queryAudiusApi(term, limit = 10) {
+            try {
+                const res = await fetch(`${AUDIUS_API}/tracks/search?query=${encodeURIComponent(term)}&app_name=${AUDIUS_APP}&limit=${limit}`);
+                if (!res.ok) return [];
+                const data = await res.json();
+                return Array.isArray(data.data) ? data.data : [];
+            } catch (err) {
+                console.warn("Audius search failed:", err);
+                return [];
+            }
+        }
+
+        async function queryAudiusTrending(genre, limit = 6) {
+            try {
+                const res = await fetch(`${AUDIUS_API}/tracks/trending?app_name=${AUDIUS_APP}&limit=${limit}&genre=${encodeURIComponent(genre)}&time=week`);
+                if (!res.ok) return [];
+                const data = await res.json();
+                return Array.isArray(data.data) ? data.data : [];
+            } catch (err) {
+                console.warn("Audius trending failed:", err);
+                return [];
+            }
+        }
+
+        function toAudiusTrack(item) {
+            return {
+                title: item.title,
+                artist: (item.user && item.user.name) || "Audius",
+                url: `${AUDIUS_API}/tracks/${item.id}/stream?app_name=${AUDIUS_APP}`,
+                duration: item.duration || 0
+            };
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            initAeroBubbles();
+            loadDefaultAeroPlaylist();
+        });
+
+        async function loadDefaultAeroPlaylist() {
+            listHeader.textContent = "AERO CLASSICS (LOADING...):";
+            const loadedTracks = [];
+            for (const genre of defaultGenres) {
+                const results = await queryAudiusTrending(genre, 6);
+                for (const item of results) {
+                    const dur = item.duration || 0;
+                    // keep proper songs, skip DJ sets longer than 10 minutes
+                    if (dur < 60 || dur > 600) continue;
+                    loadedTracks.push(toAudiusTrack(item));
+                    if (loadedTracks.length >= 6) break;
+                }
+                if (loadedTracks.length >= 6) break;
+            }
+            if (loadedTracks.length > 0) {
+                playlist = loadedTracks;
+                listHeader.textContent = "AERO CLASSICS (CLICK TO PLAY):";
+                renderPlaylistResults();
+                loadAndPlayTrack(0, false);
+            } else {
+                await fetchSongs("chillwave", false);
+            }
+        }
+
+        async function searchMusic(event) {
+            event.preventDefault();
+            const query = document.getElementById("mp-query").value.trim();
+            if (!query) return;
+            await fetchSongs(query, true);
+        }
+
+        async function fetchSongs(query, autoPlayFirst) {
+            trackTitle.textContent = `SEARCHING: "${query}"...`;
+            listHeader.textContent = `SEARCH RESULTS FOR "${query.toUpperCase()}":`;
+            const results = await queryAudiusApi(query, 10);
+
+            if (results.length > 0) {
+                playlist = results.map(toAudiusTrack);
+                renderPlaylistResults();
+                loadAndPlayTrack(0, autoPlayFirst);
+            } else {
+                trackTitle.textContent = `NO FULL-LENGTH RESULTS FOR "${query}"`;
+            }
+        }
+
+        function renderPlaylistResults() {
+            resultsList.innerHTML = "";
+            playlist.forEach((track, idx) => {
+                const row = document.createElement("div");
+                row.className = "mp-result-item" + (idx === currentTrackIndex ? " playing" : "");
+                row.textContent = `${idx + 1}. ${track.title} - ${track.artist}`;
+                row.onclick = () => {
+                    loadAndPlayTrack(idx, true);
+                };
+                resultsList.appendChild(row);
+            });
+        }
+
+        function loadAndPlayTrack(index, shouldPlay) {
+            if (!playlist.length) return;
+            currentTrackIndex = (index + playlist.length) % playlist.length;
+            const track = playlist[currentTrackIndex];
+
+            audio.src = track.url;
+            trackTitle.textContent = `NOW PLAYING: ${track.title} - ${track.artist}`;
+            progressFill.style.width = "0%";
+            renderPlaylistResults();
+
+            if (shouldPlay) {
+                audio.play();
+            }
+        }
+
+        function togglePlay() {
+            if (!audio.src && playlist.length > 0) {
+                loadAndPlayTrack(0, true);
+                return;
+            }
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+        }
+
+        function prevTrack() {
+            loadAndPlayTrack(currentTrackIndex - 1, true);
+        }
+
+        function nextTrack() {
+            loadAndPlayTrack(currentTrackIndex + 1, true);
+        }
+
+        function seekAudio(event) {
+            if (!audio.duration) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            audio.currentTime = ratio * audio.duration;
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return "00:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+        }
+
+        audio.addEventListener("play", () => {
+            playBtn.textContent = "⏸";
+            let f = 0;
+            clearInterval(eqInterval);
+            eqInterval = setInterval(() => {
+                eqBars.textContent = eqFrames[f % eqFrames.length];
+                f++;
+            }, 180);
+        });
+
+        audio.addEventListener("pause", () => {
+            playBtn.textContent = "▶";
+            clearInterval(eqInterval);
+        });
+
+        audio.addEventListener("timeupdate", () => {
+            if (audio.duration) {
+                const pct = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${pct}%`;
+                timeDisplay.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+            }
+        });
+
+        audio.addEventListener("ended", () => {
+            nextTrack();
+        });
+
+        /* ==============================================================
+           SETTINGS MODAL & PERSISTENCE
+           ============================================================== */
+        const statusThemes = {
+            "Available": {
+                dot: "radial-gradient(circle at 3px 3px, #b4ec51, #429321)",
+                glow: "#7ED321",
+                frame: "linear-gradient(180deg, rgba(180, 236, 81, 0.85) 0%, rgba(66, 147, 33, 0.85) 100%)"
+            },
+            "Busy": {
+                dot: "radial-gradient(circle at 3px 3px, #ff7e5f, #c02111)",
+                glow: "#e54c3c",
+                frame: "linear-gradient(180deg, rgba(255, 126, 95, 0.85) 0%, rgba(192, 33, 17, 0.85) 100%)"
+            },
+            "Away": {
+                dot: "radial-gradient(circle at 3px 3px, #ffe066, #d48800)",
+                glow: "#f5a623",
+                frame: "linear-gradient(180deg, rgba(255, 224, 102, 0.85) 0%, rgba(212, 136, 0, 0.85) 100%)"
+            },
+            "Appear Offline": {
+                dot: "radial-gradient(circle at 3px 3px, #dce1e5, #7f8c8d)",
+                glow: "#95a5a6",
+                frame: "linear-gradient(180deg, rgba(220, 225, 229, 0.85) 0%, rgba(127, 140, 141, 0.85) 100%)"
+            }
+        };
+
+        let savedProfileSnapshot = null;
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const saved = localStorage.getItem("aeroProfile");
+            if (saved) {
+                try {
+                    currentProfile = { ...defaultProfile, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.error("Failed to parse saved profile", e);
+                }
+            }
+            renderProfile();
+            renderQuickLaunchShortcuts();
+            renderBlogPosts();
+            renderGallery();
+            renderDownloads();
+            renderGuestbook();
+        });
+
+        function renderProfile() {
+            document.getElementById("display-username").textContent = currentProfile.username;
+            document.getElementById("display-bio").textContent = currentProfile.bio;
+            document.getElementById("display-status-text").textContent = currentProfile.status;
+            document.getElementById("display-avatar").style.backgroundImage = `url('${currentProfile.avatar}')`;
+
+            if (currentProfile.wallpaper) {
+                document.body.style.backgroundImage = `url('${currentProfile.wallpaper}')`;
+            }
+
+            applyAeroBlur(currentProfile.aeroBlur !== undefined ? currentProfile.aeroBlur : 8);
+
+            const bubbleLayer = document.getElementById("bubble-layer");
+            if (bubbleLayer) {
+                bubbleLayer.style.display = currentProfile.bubblesEnabled ? "block" : "none";
+            }
+
+            const theme = statusThemes[currentProfile.status] || statusThemes["Available"];
+            const dot = document.getElementById("display-status-dot");
+
+            dot.style.background = theme.dot;
+            dot.style.boxShadow = `0 0 5px ${theme.glow}`;
+        }
+
+        function openSettings() {
+            savedProfileSnapshot = { ...currentProfile };
+            const blurVal = currentProfile.aeroBlur !== undefined ? currentProfile.aeroBlur : 8;
+
+            document.getElementById("input-username").value = currentProfile.username;
+            document.getElementById("input-bio").value = currentProfile.bio;
+            document.getElementById("input-status").value = currentProfile.status;
+            document.getElementById("input-avatar-url").value = currentProfile.avatar.startsWith("data:") ? "[Local Image Uploaded]" : currentProfile.avatar;
+            document.getElementById("input-wallpaper-url").value = (currentProfile.wallpaper && currentProfile.wallpaper.startsWith("data:")) ? "[Local Wallpaper Uploaded]" : (currentProfile.wallpaper || "");
+            document.getElementById("input-aero-blur").value = blurVal;
+            document.getElementById("blur-value-label").textContent = getBlurDescription(blurVal);
+            document.getElementById("input-water-touch").checked = currentProfile.waterTouch !== false;
+            document.getElementById("input-bubbles").checked = currentProfile.bubblesEnabled !== false;
+            document.getElementById("settings-modal").classList.add("active");
+        }
+
+        function closeSettings() {
+            if (savedProfileSnapshot) {
+                currentProfile = { ...savedProfileSnapshot };
+                renderProfile();
+                savedProfileSnapshot = null;
+            }
+            document.getElementById("settings-modal").classList.remove("active");
+        }
+
+        function selectPreset(url, element) {
+            document.querySelectorAll(".preset-thumb").forEach(el => el.classList.remove("selected"));
+            element.classList.add("selected");
+            document.getElementById("input-avatar-url").value = url;
+            currentProfile.avatar = url;
+        }
+
+        function selectWallpaperPreset(url, element) {
+            document.querySelectorAll(".wallpaper-thumb").forEach(el => el.classList.remove("selected"));
+            element.classList.add("selected");
+            document.getElementById("input-wallpaper-url").value = url;
+            currentProfile.wallpaper = url;
+            document.body.style.backgroundImage = `url('${url}')`;
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentProfile.avatar = e.target.result;
+                document.getElementById("input-avatar-url").value = "[Local Image Uploaded]";
+                document.querySelectorAll(".preset-thumb").forEach(el => el.classList.remove("selected"));
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleWallpaperUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentProfile.wallpaper = e.target.result;
+                document.getElementById("input-wallpaper-url").value = "[Local Wallpaper Uploaded]";
+                document.querySelectorAll(".wallpaper-thumb").forEach(el => el.classList.remove("selected"));
+                document.body.style.backgroundImage = `url('${e.target.result}')`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveSettings() {
+            const newUsername = document.getElementById("input-username").value.trim();
+            const newBio = document.getElementById("input-bio").value.trim();
+            const newStatus = document.getElementById("input-status").value;
+            const urlInput = document.getElementById("input-avatar-url").value.trim();
+            const wallInput = document.getElementById("input-wallpaper-url").value.trim();
+            const blurInput = Number(document.getElementById("input-aero-blur").value);
+
+            if (newUsername) currentProfile.username = newUsername;
+            if (newBio) currentProfile.bio = newBio;
+            currentProfile.status = newStatus;
+
+            if (urlInput && urlInput !== "[Local Image Uploaded]") {
+                currentProfile.avatar = urlInput;
+            }
+            if (wallInput && wallInput !== "[Local Wallpaper Uploaded]") {
+                currentProfile.wallpaper = wallInput;
+            }
+
+            currentProfile.aeroBlur = isNaN(blurInput) ? 8 : blurInput;
+            currentProfile.waterTouch = document.getElementById("input-water-touch").checked;
+            currentProfile.bubblesEnabled = document.getElementById("input-bubbles").checked;
+
+            savedProfileSnapshot = null;
+            persistProfile();
+            renderProfile();
+            document.getElementById("settings-modal").classList.remove("active");
+        }
+
+        function handleSearch(event) {
+            event.preventDefault();
+            const query = document.getElementById("search-input").value.trim();
+            if (query) {
+                window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank");
+            }
+        }
+    </script>
+</body>
+</html>
+```

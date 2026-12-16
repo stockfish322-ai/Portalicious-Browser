@@ -1,0 +1,93 @@
+{
+  "name": "aerosurf",
+  "productName": "Portalicious",
+  "version": "3.11.1",
+  "description": "Portalicious — A Frutiger Aero Chromium Browser",
+  "homepage": "https://portalicious.app",
+  "desktopName": "portalicious.desktop",
+  "author": "Portalicious",
+  "license": "MIT",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "bundle:preload": "node scripts/build-page-preload.js",
+    "test": "electron scripts/smoke-test.js",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux AppImage deb --x64",
+    "dist:linux:deb": "node scripts/build-linux-deb.js",
+    "dist:linux:tar": "node scripts/build-linux-tar.js"
+  },
+  "build": {
+    "appId": "com.aerosurf.browser",
+    "productName": "Portalicious",
+    "directories": {
+      "output": "release",
+      "buildResources": "app"
+    },
+    "files": [
+      "app/**/*",
+      "scripts/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "app/AeroSurf.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "icon": "app/public/icon.png",
+      "category": "Network;WebBrowser;",
+      "executableName": "portalicious",
+      "syncDesktopName": true,
+      "artifactName": "Portalicious-${version}-linux-${arch}.${ext}",
+      "maintainer": "Portalicious <portalicious@users.noreply.github.com>",
+      "vendor": "Portalicious",
+      "synopsis": "Frutiger Aero Chromium browser",
+      "description": "Portalicious is a Frutiger Aero Chromium web browser with tab groups, ad blocking, extensions, translator, reader mode, privacy dashboard and automatic updates.",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "mimeTypes": [
+        "x-scheme-handler/http",
+        "x-scheme-handler/https",
+        "x-scheme-handler/about",
+        "x-scheme-handler/unknown",
+        "text/html",
+        "text/xml",
+        "application/xhtml+xml"
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "Portalicious",
+          "GenericName": "Web Browser",
+          "Comment": "Frutiger Aero web browser",
+          "Categories": "Network;WebBrowser;"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@ghostery/adblocker": "^2.20.3",
+    "adm-zip": "^0.5.16",
+    "tldts-experimental": "^7.4.10"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0"
+  }
+}
